@@ -275,59 +275,54 @@ const Login = () => {
         </div>
       ) : (
         <div className="login">
-          {/* LEFT SIDE - BRANDING */}
-          <div className="left">
-            {/* Decorative Circles */}
+          {/* ================= LEFT: BRANDING ================= */}
+          <section className="left">
+            {/* Decorative circles */}
             <div
               className="circ"
-              style={{
-                width: "300px",
-                height: "300px",
-                top: "-100px",
-                right: "-100px",
-              }}
+              style={{ width: 520, height: 520, right: -180, bottom: -200 }}
             />
             <div
               className="circ"
-              style={{
-                width: "500px",
-                height: "500px",
-                bottom: "-200px",
-                left: "-200px",
-              }}
+              style={{ width: 340, height: 340, right: -90, bottom: -110 }}
             />
 
+            {/* Org header */}
             <div className="lorg">
               <svg
-                style={{ width: "58px", height: "58px" }}
                 viewBox="0 0 24 24"
+                style={{ width: 54, height: 54 }}
                 fill="none"
-                stroke="white"
+                stroke="currentColor"
                 strokeWidth="1.5"
+                aria-hidden="true"
               >
                 <path d="M12 3 2 8l10 5 10-5z" />
                 <path d="m2 13 10 5 10-5" />
               </svg>
               <div>
-                <b>Ahilyanagar Municipal Corporation</b>
-                <div>PERFORMANCE ASSESSMENT SYSTEM</div>
+                <b className="devanagari">
+                  अहिल्यानगर महानगरपालिका, अहिल्यानगर
+                </b>
+                <div>AHILYANAGAR MUNICIPAL CORPORATION</div>
               </div>
             </div>
 
+            {/* Middle content */}
             <div className="lmid">
-              <span className="badge">SECURE PORTAL</span>
+              <span className="badge">Task Management</span>
               <h1>
-                Measure.
+                Performance
                 <br />
-                Evaluate.
-                <br />
-                Excel.
+                Assessment System
               </h1>
               <p className="lead">
-                Track employee performance, assign tasks, and achieve
-                organizational goals through data-driven assessments.
+                Assign, delegate and track work from Management to HODs, Tech
+                Leads and every team member in one place.
               </p>
 
+              {/* Feature list (was commented in raw HTML; kept visible here
+                  because your current page shows the same 2 features) */}
               <div className="feats">
                 <div className="feat">
                   <div className="fi">
@@ -335,76 +330,110 @@ const Login = () => {
                       className="i"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="white"
+                      stroke="currentColor"
                       strokeWidth="2"
+                      aria-hidden="true"
                     >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <rect x="9" y="3" width="6" height="5" rx="1.5" />
+                      <rect x="3" y="16" width="6" height="5" rx="1.5" />
+                      <rect x="15" y="16" width="6" height="5" rx="1.5" />
+                      <path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
                     </svg>
                   </div>
                   <div>
-                    <b>Role-Based Access</b>
-                    <span>
-                      Secure authentication for HODs, Seniors, and Juniors.
-                    </span>
+                    <b>Hierarchical delegation</b>
+                    <span>Management → HOD → Tech Lead → Team</span>
                   </div>
                 </div>
+
                 <div className="feat">
                   <div className="fi">
                     <svg
                       className="i"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="white"
+                      stroke="currentColor"
                       strokeWidth="2"
+                      aria-hidden="true"
                     >
-                      <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
-                      <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                      <path d="M21 12A9 9 0 1 1 12 3" />
+                      <path d="M12 3v9h9a9 9 0 0 0-9-9z" />
                     </svg>
                   </div>
                   <div>
-                    <b>Real-Time Analytics</b>
-                    <span>
-                      Instant insights into departmental performance metrics.
-                    </span>
+                    <b>Real-time progress</b>
+                    <span>Track status, deadlines and rework</span>
+                  </div>
+                </div>
+
+                <div className="feat">
+                  <div className="fi">
+                    <svg
+                      className="i"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="m12 3 2.8 6 6.2.6-4.7 4.2 1.4 6.2L12 16.8 6.3 20l1.4-6.2L3 9.6 9.2 9z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <b>Performance insights</b>
+                    <span>Fair, data-driven assessments</span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* RIGHT SIDE - LOGIN FORM */}
-          <div className="right">
+            {/* Footer */}
+            <div style={{ opacity: 0.65, fontSize: 12 }}>
+              ● © 2026 · PAS v1.0.0
+            </div>
+          </section>
+
+          {/* ================= RIGHT: LOGIN FORM ================= */}
+          <section className="right">
             <div className="box">
+              {/* Small logo (SVG in raw HTML was an <img>; kept inline SVG
+                  so no extra image asset is required) */}
               <svg
                 className="logo"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="var(--pri)"
                 strokeWidth="2"
+                aria-hidden="true"
               >
                 <path d="M12 14 4 6" />
                 <path d="M4.34 16a8 8 0 1 1 15.32 0" />
                 <circle cx="12" cy="14" r="1" />
               </svg>
 
-              <h2>Welcome Back</h2>
-              <p className="sub2">Sign in to your account to continue</p>
+              <h2>Welcome back</h2>
+              <div className="sub2">
+                Sign in to{" "}
+                <b style={{ color: "var(--pri)" }}>
+                  Performance Assessment System
+                </b>
+              </div>
 
-              <form onSubmit={handleSubmit}>
-                {/* Username Field */}
+              <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+                {/* Username */}
                 <div className="field">
                   <label className="lbl" htmlFor="in_UserId">
-                    User ID <i>*</i>
+                    User Name <i>*</i>
                   </label>
                   <div className="iwrap">
-                    <div className="ico">
+                    <span className="ico">
                       <FaUser size={14} />
-                    </div>
+                    </span>
                     <input
                       type="text"
                       id="in_UserId"
                       name="in_UserId"
-                      placeholder="Enter your User ID"
+                      placeholder="Enter user name"
                       autoComplete="username"
                       className="input"
                       value={formData.in_UserId}
@@ -414,20 +443,31 @@ const Login = () => {
                   </div>
                 </div>
 
-                {/* Password Field */}
+                {/* Password */}
                 <div className="field">
-                  <label className="lbl" htmlFor="in_password">
-                    Password <i>*</i>
+                  <label
+                    className="lbl"
+                    htmlFor="in_password"
+                    style={{ display: "flex" }}
+                  >
+                    Password
+                    <a
+                      href="#"
+                      style={{ marginLeft: "auto", color: "var(--pri)" }}
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      Forgot password?
+                    </a>
                   </label>
                   <div className="iwrap">
-                    <div className="ico">
+                    <span className="ico">
                       <FaLock size={14} />
-                    </div>
+                    </span>
                     <input
                       type={showPassword ? "text" : "password"}
                       id="in_password"
                       name="in_password"
-                      placeholder="Enter your password"
+                      placeholder="Enter password"
                       autoComplete="current-password"
                       className="input"
                       required
@@ -441,20 +481,16 @@ const Login = () => {
                       type="button"
                       className="eye"
                       onClick={() => setShowPassword(!showPassword)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                      }}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                 </div>
 
-                {/* Captcha Component */}
+                {/* Captcha */}
                 <div className="field">
                   <Captcha
                     key={captchaKey}
@@ -462,7 +498,7 @@ const Login = () => {
                   />
                 </div>
 
-                {/* Error Message */}
+                {/* Error message */}
                 {error && (
                   <div
                     style={{
@@ -472,11 +508,11 @@ const Login = () => {
                       padding: "12px 14px",
                       borderRadius: "12px",
                       fontSize: "12.5px",
-                      fontWeight: "600",
+                      fontWeight: 600,
                       display: "flex",
                       alignItems: "flex-start",
-                      gap: "8px",
-                      marginBottom: "18px",
+                      gap: 8,
+                      marginBottom: 18,
                     }}
                   >
                     <svg
@@ -484,10 +520,14 @@ const Login = () => {
                       viewBox="0 0 24 24"
                       style={{
                         flexShrink: 0,
-                        marginTop: "2px",
-                        width: "16px",
-                        height: "16px",
+                        marginTop: 2,
+                        width: 16,
+                        height: 16,
                       }}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
                     >
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
@@ -497,21 +537,21 @@ const Login = () => {
                   </div>
                 )}
 
-                {/* Remember Me */}
+                {/* Remember me */}
                 <label className="rem">
                   <input type="checkbox" />
                   Remember my login on this device
                 </label>
 
-                {/* Submit Button */}
+                {/* Submit */}
                 <Button
                   type="submit"
                   className="btn p"
                   style={{
                     width: "100%",
-                    height: "48px",
-                    fontSize: "14px",
-                    borderRadius: "13px",
+                    height: 48,
+                    fontSize: 14,
+                    borderRadius: 13,
                   }}
                 >
                   Sign In
@@ -521,16 +561,17 @@ const Login = () => {
               <div className="secure">
                 <svg
                   style={{
-                    width: "12px",
-                    height: "12px",
+                    width: 12,
+                    height: 12,
                     display: "inline",
-                    marginRight: "4px",
+                    marginRight: 4,
                     verticalAlign: "-1px",
                   }}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
+                  aria-hidden="true"
                 >
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -538,7 +579,7 @@ const Login = () => {
                 Secured by PAS Authentication
               </div>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </>
