@@ -17,6 +17,7 @@ const {
   getAttachmentDetails,
   getTaskAssignList,
   getHierarchyViewData,
+  getAssignImage,
 } = require("../../controllers/PerformanceTracking/taskManagementController");
 const {
   aoptTaskInsUpdSchema,
@@ -62,4 +63,5 @@ router.get("/getTaskStatusList", getTaskStatusList);
 router.get("/getAttachmentDetails", getAttachmentDetails);
 router.get("/getTaskAssignList", getTaskAssignList);
 router.get("/getHierarchyViewData", getHierarchyViewData);
+router.get("/getAssignImage", getAssignImage);
 module.exports = router;
