@@ -261,7 +261,7 @@ async function getTaskList(req, res) {
     }
 
     const query = `SELECT a.task_id, a.task_title, a.excepcteddays, a.parentid, a.isactive,
-       a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id
+       a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id, a.attachment_id, a.filename, a.filetype, a.file_doc
       FROM view_task_list a where insby=:userId`;
 
     const result = await connection.execute(
@@ -270,10 +270,19 @@ async function getTaskList(req, res) {
       { outFormat: oracledb.OUT_FORMAT_OBJECT },
     );
 
+    const rows = result.rows || [];
+
+    for (const row of rows) {
+      row.DOC = await lobToBase64(row.FILE_DOC);
+
+      delete row.FILE_DOC;
+    }
+
     res.json({
       success: true,
-      data: result.rows || [],
+      data: rows,
     });
+
   } catch (error) {
     console.error("getTaskList error:", error);
     res.status(500).json({ success: false, message: error.message });

@@ -33,7 +33,11 @@ const mapApiRow = (row) => ({
   taskTypeId: row.TASKTYPE_ID,
   assignTo: row.ASSIGNTO_ENGNAME || "",
   assignBy: row.CREATEBY_ENGNAME || "",
-  taskAssignId: row.ASSIGNMENT_ID ?? ""
+  taskAssignId: row.ASSIGNMENT_ID ?? "",
+  document: row.DOC ?? "",
+  documentName: row.FILENAME ?? "",
+  documentType: row.FILETYPE ?? "",
+  attachmentId: row.ATTACHMENT_ID ?? "",
 });
 
 const EMPTY_FILTERS = {
@@ -190,7 +194,7 @@ const TaskList = () => {
     }
   };
 
-  const   handleAssign = (task) => setAssigningTask(task);
+  const handleAssign = (task) => setAssigningTask(task);
 
   const handleAssignSubmit = async (data) => {
     try {
