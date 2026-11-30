@@ -42,7 +42,10 @@ async function getParentTaskDropdown(req, res) {
       return res.json({ success: false, errorMessage: "User Id is missing" });
     }
     if (!taskTypeId) {
-      return res.json({ success: false, errorMessage: "Task Type ID is missing" });
+      return res.json({
+        success: false,
+        errorMessage: "Task Type ID is missing",
+      });
     }
 
     const query = `select distinct task_id, task_title from view_task_list where insby=:userId and  tasktype_id=:taskTypeId`;
@@ -266,7 +269,7 @@ async function getTaskList(req, res) {
 
     const query = `SELECT a.task_id, a.task_title, a.excepcteddays, a.parentid, a.isactive,
        a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id
-      FROM view_task_list a where insby=:userId`; 
+      FROM view_task_list a where insby=:userId`;
 
     const result = await connection.execute(
       query,
@@ -280,7 +283,6 @@ async function getTaskList(req, res) {
       success: true,
       data: rows,
     });
-
   } catch (error) {
     console.error("getTaskList error:", error);
     res.status(500).json({ success: false, message: error.message });
@@ -783,6 +785,57 @@ async function getAttachmentDetails(req, res) {
   }
 }
 
+async function getAssignImage(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { assignId } = req.query;
+    if (!assignId) {
+      return res.json({
+        success: false,
+        errorMessage: "Assign Id is missing",
+      });
+    }
+
+    const query = `
+      select taskassignid,attachment_id,filename,filetype,file_doc from view_assign_list_doc where taskassignid=:assignId
+    `;
+
+    const bind = {
+      assignId: assignId,
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    const rows = result.rows || [];
+
+    for (const row of rows) {
+      row.IMG = await lobToBase64(row.FILE_DOC);
+
+      delete row.FILE_DOC;
+    }
+
+    res.json({
+      success: true,
+      data: rows,
+    });
+  } catch (error) {
+    console.error("getAttachmentDetails error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
 async function getTaskAssignList(req, res) {
   let connection;
   try {
@@ -885,4 +938,5 @@ module.exports = {
   getAttachmentDetails,
   getTaskAssignList,
   getHierarchyViewData,
+  getAssignImage,
 };
