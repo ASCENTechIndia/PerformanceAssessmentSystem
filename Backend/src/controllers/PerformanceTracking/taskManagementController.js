@@ -261,8 +261,8 @@ async function getTaskList(req, res) {
     }
 
     const query = `SELECT a.task_id, a.task_title, a.excepcteddays, a.parentid, a.isactive,
-       a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id, a.attachment_id, a.filename, a.filetype, a.file_doc
-      FROM view_task_list a where insby=:userId`;
+       a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id
+      FROM view_task_list a where insby=:userId`; 
 
     const result = await connection.execute(
       query,
@@ -395,6 +395,9 @@ async function AOPT_TASKASSIGNMENT_INSUPD(req, res) {
             :IN_ACTIONREMARK,      
             :IN_meetingreference,
             :IN_USERID,            
+            :IN_FILENAME,
+            :IN_FILEDOC,
+            :IN_FILETYPE,
             :OUT_ERRORCODE,        
             :OUT_ERRORMSG
         );
@@ -430,6 +433,10 @@ async function AOPT_TASKASSIGNMENT_INSUPD(req, res) {
       IN_ACTIONREMARK: payload.IN_ACTIONREMARK,
       IN_meetingreference: payload.IN_meetingreference,
       IN_USERID: payload.IN_USERID,
+
+      IN_FILENAME: payload.IN_FILENAME,
+      IN_FILEDOC: payload.IN_FILEDOC,
+      IN_FILETYPE: payload.IN_FILETYPE,
 
       OUT_ERRORCODE: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       OUT_ERRORMSG: {
@@ -791,7 +798,7 @@ async function getTaskAssignList(req, res) {
 
     const result = await connection.execute(
       query,
-      {userId: userId},
+      { userId: userId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT },
     );
 
