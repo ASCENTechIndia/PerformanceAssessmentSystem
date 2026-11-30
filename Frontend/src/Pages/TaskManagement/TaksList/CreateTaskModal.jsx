@@ -198,10 +198,10 @@ const CreateTaskModal = ({
   }, [hasSubTask, setValue]);
 
   useEffect(() => {
-    if (watchTaskType) {
+    if (hasSubTask && watchTaskType) {
       fetchParentTaskDropdown();
     }
-  }, [watchTaskType])
+  }, [hasSubTask, watchTaskType])
 
   if (!open) return null;
 
