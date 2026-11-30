@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useLoader } from "../../../Context/LoaderContext";
 import apiClient from "../../../../apiClient";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const formatFileSize = (bytes) => {
   if (!bytes) return "0 KB";
@@ -24,42 +24,26 @@ const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-const downloadDocument = (file) => {
-  try {
-    const byteCharacters = atob(file.base64);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], {
-      type: file.fileType || "application/octet-stream",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = file.fileName || "document";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error("Document download failed:", error);
-  }
-};
 
 const getDocumentDetails = (file) => {
-  const base64 = file.base64 || file.DOCUMENTBASE64 || "";
+  const base64 = file.IMG || file.base64 || file.DOCUMENTBASE64 || "";
+
   return {
-    fileName: file.fileName || file.DOCUMENTNAME || "document",
-    fileType: file.fileType || file.DOCUMENTTYPE || "application/octet-stream",
-    fileSize:
-      file.fileSize ||
-      file.DOCUMENTSIZE ||
-      (base64 ? Math.floor((base64.length * 3) / 4) : 0),
-    base64,
+    attachmentId: file.ATTACHMENT_ID || "",
+    fileName: file.FILENAME || file.fileName || file.DOCUMENTNAME || "document",
+    fileType: file.FILETYPE || file.fileType || file.DOCUMENTTYPE || "application/octet-stream",
+    base64: base64.includes(",") ? base64.split(",")[1] : base64,
   };
 };
+
+const getDocumentUrl = (file) => {
+  const document = getDocumentDetails(file);
+
+  if (!document.base64) return "";
+
+  return `data:${document.fileType};base64,${document.base64}`;
+};
+
 
 const ViewTaskModal = ({ open, task, onClose }) => {
   if (!open || !task) return null;
@@ -76,35 +60,6 @@ const ViewTaskModal = ({ open, task, onClose }) => {
       hour: "2-digit",
       minute: "2-digit",
     });
-  };
-
-  const downloadDocument = (file) => {
-    try {
-      const documentData = getDocumentDetails(file);
-      if (!documentData.base64) {
-        console.error("Document Base64 data is missing");
-        return;
-      }
-      const base64Data = documentData.base64.includes(",")
-        ? documentData.base64.split(",")[1]
-        : documentData.base64;
-      const byteCharacters = atob(base64Data);
-      const byteNumbers = new Uint8Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const blob = new Blob([byteNumbers], { type: documentData.fileType });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = documentData.fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-      console.error("Document download failed:", error);
-    }
   };
 
   /* small helper for the meta tiles */
@@ -154,9 +109,11 @@ const ViewTaskModal = ({ open, task, onClose }) => {
     try {
       setLoading(true);
 
-      const response = await apiClient.get("");
+      const assignId = task.taskAssignId;
 
-      if (response.success && Array.isArray(response.data) && response.data.length > 0 ) {
+      const response = await apiClient.get(`/getAssignImage?assignId=${assignId}`);
+
+      if (response.success && Array.isArray(response.data) && response.data.length > 0) {
         setDocumentData(response.data);
       } else {
         setDocumentData([]);
@@ -168,6 +125,44 @@ const ViewTaskModal = ({ open, task, onClose }) => {
       setLoading(false);
     }
   }
+
+
+  const downloadTaskDocument = (file) => {
+    try {
+      const docInfo = getDocumentDetails(file);
+
+      if (!docInfo.base64) {
+        console.error("Document Base64 data is missing");
+        return;
+      }
+
+      const byteCharacters = atob(docInfo.base64);
+      const byteArray = new Uint8Array(byteCharacters.length);
+
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteArray[i] = byteCharacters.charCodeAt(i);
+      }
+
+      const blob = new Blob([byteArray], {
+        type: docInfo.fileType,
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = docInfo.fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("Document download failed:", error);
+    }
+  };
+
 
   useEffect(() => {
     if (task) {
@@ -358,9 +353,11 @@ const ViewTaskModal = ({ open, task, onClose }) => {
               </span>
             </div>
 
+
             {/* 5. Attached Documents */}
             <div className="sec2 full">
               ATTACHED DOCUMENTS
+
               <span
                 style={{
                   marginLeft: "auto",
@@ -371,97 +368,153 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                   letterSpacing: 0,
                 }}
               >
-                {documentCount} file(s)
+                {documentData.length} file(s)
               </span>
             </div>
 
-            {documents.length > 0 ? (
+            {documentData.length > 0 ? (
               <div
                 className="full"
-                style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                }}
               >
-                {documents.map((file, index) => {
-                  const document = getDocumentDetails(file);
+                {documentData.map((file, index) => {
+                  const docInfo = getDocumentDetails(file);
+                  const imageUrl = getDocumentUrl(file);
+                  const isImage = docInfo.fileType.startsWith("image/");
+
                   return (
                     <div
-                      key={`${document.fileName}-${index}`}
+                      key={docInfo.attachmentId || index}
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        padding: 10,
-                        borderRadius: 10,
+                        padding: 14,
+                        borderRadius: 12,
                         border: "1px solid var(--line, #e2e8f0)",
                         background: "var(--surf2, #f8fafc)",
                       }}
                     >
+                      {/* File Name and Download */}
                       <div
                         style={{
                           display: "flex",
                           alignItems: "center",
-                          gap: 10,
-                          minWidth: 0,
+                          justifyContent: "space-between",
+                          gap: 12,
+                          marginBottom: 12,
                         }}
                       >
                         <div
                           style={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: 8,
-                            background: "#dbeafe",
-                            color: "#2563eb",
                             display: "flex",
                             alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
+                            gap: 10,
+                            minWidth: 0,
                           }}
                         >
-                          <FileText size={16} />
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <p
+                          <div
                             style={{
-                              margin: 0,
-                              fontSize: 12.5,
-                              fontWeight: 600,
-                              color: "var(--txt)",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                            title={document.fileName}
-                          >
-                            {document.fileName}
-                          </p>
-                          <p
-                            style={{
-                              margin: "2px 0 0 0",
-                              fontSize: 11,
-                              color: "var(--mut)",
+                              width: 36,
+                              height: 36,
+                              borderRadius: 8,
+                              background: "#dbeafe",
+                              color: "#2563eb",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
                             }}
                           >
-                            {document.fileType} ·{" "}
-                            {formatFileSize(document.fileSize)}
-                          </p>
+                            <FileText size={17} />
+                          </div>
+
+                          <div style={{ minWidth: 0 }}>
+                            <p
+                              style={{
+                                margin: 0,
+                                fontSize: 13,
+                                fontWeight: 600,
+                                color: "var(--txt)",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {docInfo.fileName}
+                            </p>
+
+                            <p
+                              style={{
+                                margin: "3px 0 0",
+                                fontSize: 11,
+                                color: "var(--mut)",
+                              }}
+                            >
+                              {docInfo.fileType}
+                            </p>
+                          </div>
                         </div>
+
+                        {/* Download Button */}
+                        <button
+                          type="button"
+                          onClick={() => downloadTaskDocument(file)}
+                          className="btn"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            flexShrink: 0,
+                          }}
+                          title="Download document"
+                        >
+                          <Download size={14} />
+                          <span>Download</span>
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => downloadDocument(file)}
-                        className="btn"
-                        title="Download document"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 6,
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Download size={14} />
-                        <span>Download</span>
-                      </button>
+                      {/* Image Preview */}
+                      {isImage && imageUrl ? (
+                        <div
+                          style={{
+                            width: "100%",
+                            borderRadius: 10,
+                            overflow: "hidden",
+                            border: "1px solid var(--line, #e2e8f0)",
+                            background: "#fff",
+                            display: "flex",
+                            justifyContent: "center",
+                            padding: 8,
+                          }}
+                        >
+                          <img
+                            src={imageUrl}
+                            alt={docInfo.fileName}
+                            style={{
+                              maxWidth: "100%",
+                              maxHeight: 350,
+                              objectFit: "contain",
+                              borderRadius: 6,
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          style={{
+                            padding: 20,
+                            textAlign: "center",
+                            background: "#fff",
+                            borderRadius: 8,
+                            border: "1px dashed var(--line, #cbd5e1)",
+                            color: "var(--mut)",
+                            fontSize: 12,
+                          }}
+                        >
+                          Preview is not available for this file type.
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -481,9 +534,10 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                 }}
               >
                 <FileText size={24} style={{ color: "var(--mut)" }} />
+
                 <p
                   style={{
-                    margin: "8px 0 0 0",
+                    margin: "8px 0 0",
                     fontSize: 12.5,
                     fontWeight: 600,
                     color: "var(--mut)",
@@ -491,9 +545,10 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                 >
                   No documents attached
                 </p>
+
                 <p
                   style={{
-                    margin: "2px 0 0 0",
+                    margin: "2px 0 0",
                     fontSize: 11,
                     color: "var(--mut)",
                   }}
@@ -502,6 +557,7 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                 </p>
               </div>
             )}
+
 
             {/* subtle info note at bottom (matches .note style of other modals) */}
             <div className="note full" style={{ marginTop: 14 }}>
