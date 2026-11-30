@@ -259,8 +259,8 @@ export const aoptTaskAssignmentInsUpdSchema = z.object({
 
   IN_meetingreference: z
     .string({
-      required_error: "Metting reference is required",
-      invalid_type_error: "Metting reference must be string",
+      required_error: "Meeting reference is required",
+      invalid_type_error: "Meeting reference must be string",
     })
     .nullable()
     .optional(),
