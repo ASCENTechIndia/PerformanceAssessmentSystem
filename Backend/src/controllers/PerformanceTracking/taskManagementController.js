@@ -37,15 +37,19 @@ async function getParentTaskDropdown(req, res) {
   try {
     connection = await getConnection();
     const userId = req.query.userId;
+    const taskTypeId = req.query.taskTypeId;
     if (!userId) {
       return res.json({ success: false, errorMessage: "User Id is missing" });
     }
+    if (!taskTypeId) {
+      return res.json({ success: false, errorMessage: "Task Type ID is missing" });
+    }
 
-    const query = `select distinct task_id, task_title from view_task_list where insby=:userId`;
+    const query = `select distinct task_id, task_title from view_task_list where insby=:userId and  tasktype_id=:taskTypeId`;
 
     const result = await connection.execute(
       query,
-      { userId: userId },
+      { userId: userId, taskTypeId: taskTypeId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT },
     );
 

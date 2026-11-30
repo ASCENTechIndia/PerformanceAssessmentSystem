@@ -63,6 +63,7 @@ const CreateTaskModal = ({
   });
 
   const hasSubTask = watch("hasSubTask");
+  const watchTaskType = watch("taskType");
 
   useEffect(() => {
     if (open) {
@@ -149,11 +150,17 @@ const CreateTaskModal = ({
       alert("User Id is not set, please login and try again");
       return;
     }
+
+    if (!watchTaskType) {
+      alert("Select Task Type");
+      return;
+    }
+
     try {
       setLoading(true);
 
       const response = await apiClient.get(
-        `/getParentTaskDropdown?userId=${userId}`,
+        `/getParentTaskDropdown?userId=${userId}&taskTypeId=${encodeURIComponent(watchTaskType)}`,
       );
 
       if (
@@ -181,7 +188,7 @@ const CreateTaskModal = ({
 
   useEffect(() => {
     fetchTaskTypeDropdown();
-    fetchParentTaskDropdown();
+    // fetchParentTaskDropdown();
   }, []);
 
   useEffect(() => {
@@ -189,6 +196,12 @@ const CreateTaskModal = ({
       setValue("parent", "");
     }
   }, [hasSubTask, setValue]);
+
+  useEffect(() => {
+    if (watchTaskType) {
+      fetchParentTaskDropdown();
+    }
+  }, [watchTaskType])
 
   if (!open) return null;
 
