@@ -189,13 +189,15 @@ const CreateTaskModal = ({
               <X size={20} />
             </button>
 
-            <div className="mt">
-              <div className="hic">
-                <FileText size={24} />
-              </div>
-              <div>
-                <h2>Create Task</h2>
-                <div className="ms">Step 1 of 2 · Create task</div>
+            <div className="mt" style={{ display: "inline-block" }}>
+              <div className="flex gap-2">
+                <div className="hic">
+                  <FileText size={24} />
+                </div>
+                <div>
+                  <h2>Create Task</h2>
+                  <div className="ms">Step 1 of 2 · Create task</div>
+                </div>
               </div>
             </div>
 
