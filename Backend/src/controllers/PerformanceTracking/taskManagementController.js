@@ -276,12 +276,6 @@ async function getTaskList(req, res) {
 
     const rows = result.rows || [];
 
-    for (const row of rows) {
-      row.DOC = await lobToBase64(row.FILE_DOC);
-
-      delete row.FILE_DOC;
-    }
-
     res.json({
       success: true,
       data: rows,
