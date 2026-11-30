@@ -12,6 +12,9 @@ import {
   Paperclip,
   Info,
 } from "lucide-react";
+import { useLoader } from "../../../Context/LoaderContext";
+import apiClient from "../../../../apiClient";
+import { useEffect } from "react";
 
 const formatFileSize = (bytes) => {
   if (!bytes) return "0 KB";
@@ -60,6 +63,9 @@ const getDocumentDetails = (file) => {
 
 const ViewTaskModal = ({ open, task, onClose }) => {
   if (!open || !task) return null;
+
+  const { setLoading } = useLoader();
+  const [documentData, setDocumentData] = useState([]);
 
   const formatDate = (iso) => {
     if (!iso) return "—";
@@ -143,6 +149,31 @@ const ViewTaskModal = ({ open, task, onClose }) => {
 
   const documents = task.documents || task.IN_DOCUMENTS || [];
   const documentCount = documents.length;
+
+  const fetchTaskDocuments = async () => {
+    try {
+      setLoading(true);
+
+      const response = await apiClient.get("");
+
+      if (response.success && Array.isArray(response.data) && response.data.length > 0 ) {
+        setDocumentData(response.data);
+      } else {
+        setDocumentData([]);
+      }
+    } catch (error) {
+      setDocumentData([]);
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (task) {
+      fetchTaskDocuments();
+    }
+  }, [task]);
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
