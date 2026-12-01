@@ -24,6 +24,7 @@ import EmployeeMappingList from "./Pages/Master/HierarchyMapping/EmployeeMapping
 import TaskStatusList from "./Pages/TaskManagement/TaskStatus/TaskStatusList.jsx";
 import TaskStatus from "./Pages/TaskManagement/TaskUpdate/TaskStatus.jsx";
 import TaskStatus2 from "./Pages/TaskManagement/TaskStatus/TaskStatus2.jsx";
+import TaskSearch from "./Pages/Master/TaskSearch/TaskSearch.jsx";
 
 function App() {
   const hostname = window.location.hostname;
@@ -51,6 +52,7 @@ function App() {
                   <Route path="/master/Employee-mapping-form" element={<HierarchyMapping />} />
                   <Route path="/master/DepartmentMaster"  element={<DepartmentMaster />} />
                   <Route path="/master/DesignationMaster" element={<DesignationMaster />} />
+                  <Route path="/master/task-search" element={<TaskSearch />} />
 
                   {/* My Task */}
                   <Route path="/Task/MyTask" element={<MyTasks />} />

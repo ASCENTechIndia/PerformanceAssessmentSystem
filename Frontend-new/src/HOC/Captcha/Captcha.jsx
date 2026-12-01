@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FaRedo } from 'react-icons/fa';
+import { FaRedo } from "react-icons/fa";
 
 const Captcha = ({ onValidate }) => {
   const [captcha, setCaptcha] = useState("");
@@ -27,7 +27,10 @@ const Captcha = ({ onValidate }) => {
         Enter Captcha
       </label>
       <div className="flex items-center gap-2">
-        <div className="flex-1 flex justify-center items-center bg-gray-100 p-2 rounded-md border border-gray-300 font-mono tracking-widest">
+        <div
+          className="flex-1 flex justify-center items-center bg-gray-100 p-2 rounded-md border border-gray-300 font-mono tracking-widest"
+          style={{ paddingTop: "5px", paddingBottom: "5px" }}
+        >
           {captcha}
         </div>
         <button
@@ -39,6 +42,7 @@ const Captcha = ({ onValidate }) => {
         </button>
         <input
           type="text"
+          style={{ padding: "5px" }}
           className="flex-1 min-w-0 pl-3 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
           placeholder="Type the code"
           value={userInput}

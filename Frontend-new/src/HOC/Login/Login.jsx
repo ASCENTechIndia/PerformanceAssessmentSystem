@@ -287,27 +287,6 @@ const Login = () => {
               style={{ width: 340, height: 340, right: -90, bottom: -110 }}
             />
 
-            {/* Org header */}
-            <div className="lorg">
-              <svg
-                viewBox="0 0 24 24"
-                style={{ width: 54, height: 54 }}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path d="M12 3 2 8l10 5 10-5z" />
-                <path d="m2 13 10 5 10-5" />
-              </svg>
-              <div>
-                <b className="devanagari">
-                  अहिल्यानगर महानगरपालिका, अहिल्यानगर
-                </b>
-                <div>AHILYANAGAR MUNICIPAL CORPORATION</div>
-              </div>
-            </div>
-
             {/* Middle content */}
             <div className="lmid">
               <span className="badge">Task Management</span>
@@ -536,12 +515,6 @@ const Login = () => {
                     <span>{error}</span>
                   </div>
                 )}
-
-                {/* Remember me */}
-                <label className="rem">
-                  <input type="checkbox" />
-                  Remember my login on this device
-                </label>
 
                 {/* Submit */}
                 <Button
