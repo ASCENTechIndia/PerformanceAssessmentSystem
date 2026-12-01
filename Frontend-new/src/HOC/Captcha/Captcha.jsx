@@ -22,12 +22,12 @@ const Captcha = ({ onValidate }) => {
   }, []);
 
   return (
-    <div className="w-full mt-4 space-y-2">
-      <label className="block text-sm font-medium text-gray-700">
+    <div className="w-full mt-4 space-y-5">
+      <label className="block text-xs font-medium text-gray-700">
         Enter Captcha
       </label>
       <div className="flex items-center gap-2">
-        <div className="flex-1 flex justify-center items-center bg-gray-100 p-2 rounded-md border border-gray-300 font-mono tracking-widest">
+        <div className="flex-1 flex justify-center items-center bg-gray-100 h-[30px] rounded-md border border-gray-300 font-mono tracking-widest text-lg">
           {captcha}
         </div>
         <button
@@ -39,7 +39,7 @@ const Captcha = ({ onValidate }) => {
         </button>
         <input
           type="text"
-          className="flex-1 min-w-0 pl-3 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="flex-[2] min-w-0 h-[30px] px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
           placeholder="Type the code"
           value={userInput}
           onChange={(e) => setUserInput(e.target.value)}
