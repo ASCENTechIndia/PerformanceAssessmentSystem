@@ -55,6 +55,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
   const [attachment, setAttachment] = useState(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [fileUrl, setFileUrl] = useState("");
+  console.log(data);
 
   // Fetch attachment details when modal opens
   useEffect(() => {
@@ -201,6 +202,26 @@ const TaskProgressModal = ({ open, data, onClose }) => {
                   {data.STATUSNAME}
                 </span>
               </span>
+            </div>
+
+            {/* Task Title */}
+            <div className="sec2 full">TASK TITLE</div>
+
+            <div
+              className="full"
+              style={{
+                padding: 14,
+                borderRadius: 10,
+                background: "var(--surf2, #f8fafc)",
+                border: "1px solid var(--line, #e2e8f0)",
+                fontSize: 13,
+                lineHeight: 1.65,
+                color: "var(--txt, #0f172a)",
+                fontWeight: 600,
+                marginBottom: 14,
+              }}
+            >
+              {data.TASK_TITLE || "No task title available."}
             </div>
 
             {/* Remarks */}

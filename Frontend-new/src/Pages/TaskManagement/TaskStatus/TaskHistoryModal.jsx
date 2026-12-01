@@ -72,8 +72,14 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
         onClick={onClose}
       />
       <div
-        className="modal relative"
-        style={{ maxWidth: 960 }}
+        className="modal relative flex flex-col"
+        style={{
+          maxWidth: 960,
+          width: "100%",
+          height: "650px",
+          maxHeight: "90vh",
+          overflow: "hidden",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mh">
@@ -151,97 +157,73 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
         </div>
 
         {/* Body */}
-        <div className="">
-          <div className="w-full">
-            <table>
-              <thead>
-                <tr>
-                  <th>Progress ID</th>
-                  <th>Action Date</th>
-                  <th>Status</th>
-                  <th>Action By</th>
-                  <th style={{ textAlign: "right" }}>View Details</th>
+        <div className="flex-1 min-h-0 w-full overflow-auto">
+          <table className="min-w-[900px] w-full">
+            <thead>
+              <tr>
+                <th>Progress ID</th>
+                <th>Task</th>
+                <th>Action Date</th>
+                <th>Status</th>
+                <th>Action By</th>
+                <th style={{ textAlign: "right" }}>View Details</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {loading ? (
+                <tr className="no-rows">
+                  <td colSpan={6}>Loading history…</td>
                 </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr className="no-rows">
-                    <td colSpan={5}>Loading history…</td>
-                  </tr>
-                ) : filteredData.length === 0 ? (
-                  <tr className="no-rows">
-                    <td colSpan={5}>
-                      <div
+              ) : filteredData.length === 0 ? (
+                <tr className="no-rows">
+                  <td colSpan={6}>
+                    <div className="flex flex-col items-center justify-center p-7 gap-2">
+                      <Inbox size={22} />
+                      <b>No progress found</b>
+                      <span>This task hasn't been updated yet.</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredData.map((item) => (
+                  <tr key={item.TASKPROGRESS_ID}>
+                    <td>
+                      <span className="idb">#{item.TASKPROGRESS_ID}</span>
+                    </td>
+                    <td>{item.TASK_TITLE}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      {formatDate(item.ACTIONDATE)}
+                    </td>
+                    <td>
+                      <span
+                        className="pill np"
                         style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          padding: 28,
-                          gap: 10,
+                          backgroundColor: item.BGCOLOR || "#e2e8f0",
+                          color: item.FORECOLOR || "#334155",
                         }}
                       >
-                        <div
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 12,
-                            background: "#f1f5f9",
-                            color: "var(--mut)",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <Inbox size={22} />
-                        </div>
-                        <b style={{ fontSize: 13, color: "var(--txt)" }}>
-                          No progress found
-                        </b>
-                        <span style={{ fontSize: 11.5, color: "var(--mut)" }}>
-                          This task hasn't been updated yet.
-                        </span>
-                      </div>
+                        {item.STATUSNAME}
+                      </span>
+                    </td>
+                    <td>{item.ACTIONBY_USER}</td>
+                    <td style={{ textAlign: "right" }}>
+                      <button
+                        type="button"
+                        className="ab p"
+                        onClick={() => setSelectedProgress(item)}
+                        title="View progress details"
+                      >
+                        <Eye size={15} />
+                      </button>
                     </td>
                   </tr>
-                ) : (
-                  filteredData.map((item) => (
-                    <tr key={item.TASKPROGRESS_ID}>
-                      <td>
-                        <span className="idb">#{item.TASKPROGRESS_ID}</span>
-                      </td>
-                      <td style={{ whiteSpace: "nowrap" }}>
-                        {formatDate(item.ACTIONDATE)}
-                      </td>
-                      <td>
-                        <span
-                          className="pill np"
-                          style={{
-                            backgroundColor: item.BGCOLOR || "#e2e8f0",
-                            color: item.FORECOLOR || "#334155",
-                          }}
-                        >
-                          {item.STATUSNAME}
-                        </span>
-                      </td>
-                      <td>{item.ACTIONBY_USER}</td>
-                      <td style={{ textAlign: "right" }}>
-                        <button
-                          type="button"
-                          className="ab p"
-                          onClick={() => setSelectedProgress(item)}
-                          title="View progress details"
-                        >
-                          <Eye size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
+
 
         {/* Footer */}
         <div className="mf">

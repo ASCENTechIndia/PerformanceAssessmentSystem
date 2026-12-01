@@ -237,7 +237,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
       fetchStatusDropdown();
     }
   }, [user]);
-
+  console.log(statusOptions);
   if (!open || !task) return null;
 
   return (
@@ -539,47 +539,136 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
                       </label>
 
                       {files.length > 0 && (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-slate-700">
-                              Selected Documents ({files.length})
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 10,
+                            marginTop: 12,
+                          }}
+                        >
+                          {/* Section Header */}
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                            }}
+                          >
+                            <p
+                              style={{
+                                margin: 0,
+                                fontSize: 12,
+                                fontWeight: 700,
+                                color: "var(--txt, #0f172a)",
+                              }}
+                            >
+                              SELECTED DOCUMENTS
                             </p>
-                            <span className="text-xs font-medium text-blue-600">
+
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 600,
+                                color: "var(--mut, #64748b)",
+                              }}
+                            >
                               {files.length} file(s)
                             </span>
                           </div>
 
+                          {/* Document List */}
                           {files.map((file, index) => (
                             <div
                               key={`${file.fileName}-${index}`}
-                              className="flex items-center justify-between gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50/50"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 12,
+                                padding: 12,
+                                borderRadius: 10,
+                                background: "var(--surf2, #f8fafc)",
+                                border: "1px solid var(--line, #e2e8f0)",
+                              }}
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-10 h-10 shrink-0 rounded-lg bg-blue-100 flex items-center justify-center">
-                                  <FileText className="w-5 h-5 text-blue-600" />
+                              {/* File Information */}
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 10,
+                                  minWidth: 0,
+                                  flex: 1,
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 8,
+                                    background: "#dbeafe",
+                                    color: "#2563eb",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <FileText size={17} />
                                 </div>
-                                <div className="min-w-0">
-                                  <p className="text-sm font-semibold text-slate-800 truncate">
+
+                                <div style={{ minWidth: 0 }}>
+                                  <p
+                                    style={{
+                                      margin: 0,
+                                      fontSize: 13,
+                                      fontWeight: 600,
+                                      color: "var(--txt, #0f172a)",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                    title={file.fileName}
+                                  >
                                     {file.fileName}
                                   </p>
-                                  <p className="text-xs text-slate-500 mt-1">
-                                    {file.fileType}
-                                    {" · "}
-                                    {formatFileSize(file.fileSize)}
+
+                                  <p
+                                    style={{
+                                      margin: "3px 0 0",
+                                      fontSize: 11,
+                                      color: "var(--mut, #64748b)",
+                                    }}
+                                  >
+                                    {file.fileType} · {formatFileSize(file.fileSize)}
                                   </p>
                                 </div>
                               </div>
+
+                              {/* Remove Button */}
                               <button
                                 type="button"
                                 onClick={() => {
-                                  field.onChange(
-                                    files.filter((_, i) => i !== index),
-                                  );
+                                  field.onChange(files.filter((_, i) => i !== index));
                                 }}
-                                className="p-2 shrink-0 rounded-lg text-rose-500 hover:bg-rose-100 transition-colors"
+                                style={{
+                                  width: 32,
+                                  height: 32,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  borderRadius: 8,
+                                  border: "1px solid var(--line, #e2e8f0)",
+                                  background: "#fff",
+                                  color: "#e11d48",
+                                  cursor: "pointer",
+                                  flexShrink: 0,
+                                }}
                                 title="Remove document"
+                                aria-label={`Remove ${file.fileName}`}
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 size={15} />
                               </button>
                             </div>
                           ))}

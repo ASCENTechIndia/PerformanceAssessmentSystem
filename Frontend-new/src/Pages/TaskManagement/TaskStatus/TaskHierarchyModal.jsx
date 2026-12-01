@@ -19,7 +19,7 @@ const getInitials = (name) => {
     .filter(Boolean);
   if (parts.length === 0) return "?";
   const first = parts[0][0];
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+  const last = parts.length > 1 ? parts[parts.length - 2][0] : "";
   return (first + last).toUpperCase();
 };
 
@@ -241,7 +241,9 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
             flexDirection: "column",
             alignItems: "flex-end",
             gap: 8,
-            flexShrink: 0,
+            flexShrink: 1,
+            minWidth: 0,
+            maxWidth: "130px",
           }}
         >
           <StatusBadge
@@ -256,21 +258,47 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
               onClick={() => onToggle(node.task_id)}
               aria-expanded={!isCollapsed}
               className="ab"
-              style={{ padding: "4px 8px", fontSize: 11 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 5,
+                width: "100%",
+                maxWidth: "130px",
+                minWidth: 0,
+                boxSizing: "border-box",
+                padding: "6px 8px",
+                fontSize: "11px",
+                fontWeight: 600,
+                whiteSpace: "normal",
+                overflowWrap: "anywhere",
+                textAlign: "center",
+                borderRadius: "6px",
+                cursor: "pointer",
+                lineHeight: 1.3,
+              }}
             >
-              {kids.length} subtask{kids.length > 1 ? "s" : ""}
+              <span style={{ minWidth: 0 }}>
+                {kids.length} Subtask{kids.length !== 1 ? "s" : ""}
+              </span>
+
               <ChevronDown
                 size={14}
                 style={{
-                  marginLeft: 4,
-                  transition: "transform .2s",
-                  transform: isCollapsed ? "rotate(-90deg)" : "none",
+                  flexShrink: 0,
+                  transition: "transform 0.2s ease",
+                  transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)",
                 }}
               />
             </button>
           ) : (
             <span
-              style={{ fontSize: 10.5, fontWeight: 600, color: "var(--mut)" }}
+              style={{
+                fontSize: "10.5px",
+                fontWeight: 600,
+                color: "var(--mut)",
+                textAlign: "right",
+              }}
             >
               Not sub-divided
             </span>
@@ -377,11 +405,17 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
         onClick={onClose}
       />
       <div
-        className="modal relative"
-        style={{ maxWidth: 900 }}
+        className="modal relative flex flex-col"
+        style={{
+          maxWidth: 900,
+          width: "100%",
+          height: "700px",
+          maxHeight: "90vh",
+          overflow: "hidden",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mh">
+        <div className="mh" style={{ flexShrink: 0 }}>
           <button
             type="button"
             className="x"
@@ -480,8 +514,15 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
         </div>
 
         {/* Footer */}
-        <div className="mf">
+        <div
+          className="mf"
+          style={{
+            marginTop: "auto",
+            flexShrink: 0,
+          }}
+        >
           <span className="req">&nbsp;</span>
+
           <div className="acts">
             <button type="button" className="btn p" onClick={onClose}>
               Close
