@@ -184,35 +184,14 @@ const TaskList = () => {
       IN_USERID: userId,
     };
 
-    console.log("payoad :", newTask);
     try {
       setLoading(true);
       const response = await apiClient.post("/AOPT_TASK_INSUPD", newTask);
-      console.log("submit reponse :", response);
 
       if (response.success && Number(response.errorCode) === 9999) {
-        toast.success("Task Created Successfully");
-
-        /* Extract newly created task ID — try all common response shapes */
-        const newTaskId =
-          response.taskId ??
-          response.TASK_ID ??
-          response.data?.TASK_ID ??
-          response.data?.taskId ??
-          null;
-
-        /* Close STEP 1, open STEP 2 with the created task */
+        toast.success(response.errorMessage || "Task Created Successfully");
         setCreateOpen(false);
-        setAssigningTask({
-          ...data,
-          id: newTaskId,
-          TASK_ID: newTaskId, // AssignTaskModal reads task.id
-          priority: "Medium",
-          assignedTo: null,
-        });
 
-        /* Refresh the list right away so the unassigned task is visible
-           even if the user clicks "Skip for now" */
         fetchTasks();
       } else {
         toast.error(response.errorMessage || "Failed to create task");

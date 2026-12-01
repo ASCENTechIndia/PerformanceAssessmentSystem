@@ -384,7 +384,16 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                 {documentData.map((file, index) => {
                   const docInfo = getDocumentDetails(file);
                   const imageUrl = getDocumentUrl(file);
+
                   const isImage = docInfo.fileType.startsWith("image/");
+
+                  const isPdf =
+                    docInfo.fileType === "application/pdf" ||
+                    docInfo.fileName.toLowerCase().endsWith(".pdf");
+
+                  const pdfUrl = isPdf
+                    ? `data:application/pdf;base64,${docInfo.base64}`
+                    : "";
 
                   return (
                     <div
@@ -475,8 +484,10 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                         </button>
                       </div>
 
-                      {/* Image Preview */}
+                      {/* Document Preview */}
+
                       {isImage && imageUrl ? (
+                        // Image Preview
                         <div
                           style={{
                             width: "100%",
@@ -500,7 +511,30 @@ const ViewTaskModal = ({ open, task, onClose }) => {
                             }}
                           />
                         </div>
+                      ) : isPdf && pdfUrl ? (
+                        // PDF Preview
+                        <div
+                          style={{
+                            width: "100%",
+                            height: 450,
+                            borderRadius: 10,
+                            overflow: "hidden",
+                            border: "1px solid var(--line, #e2e8f0)",
+                            background: "#fff",
+                          }}
+                        >
+                          <iframe
+                            src={pdfUrl}
+                            title={docInfo.fileName}
+                            width="100%"
+                            height="100%"
+                            style={{
+                              border: "none",
+                            }}
+                          />
+                        </div>
                       ) : (
+                        // Unsupported File Preview
                         <div
                           style={{
                             padding: 20,
