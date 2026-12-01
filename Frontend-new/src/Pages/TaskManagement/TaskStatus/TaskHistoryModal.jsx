@@ -76,7 +76,6 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
         style={{
           maxWidth: 960,
           width: "100%",
-          height: "650px",
           maxHeight: "90vh",
           overflow: "hidden",
         }}
@@ -157,7 +156,7 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-h-0 w-full overflow-auto">
+        <div className="flex-1 min-h-0 w-full overflow-y-auto">
           <table className="min-w-[900px] w-full">
             <thead>
               <tr>
@@ -223,7 +222,6 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
             </tbody>
           </table>
         </div>
-
 
         {/* Footer */}
         <div className="mf">

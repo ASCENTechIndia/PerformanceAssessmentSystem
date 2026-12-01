@@ -194,8 +194,7 @@ const HierarchyMapping = () => {
 
         {/* FORM & SIDEBAR GRID */}
         <div
-          className="grid r2"
-          style={{ gridTemplateColumns: "1fr 320px", gap: "24px" }}
+          className="grid"
         >
           {/* MAIN FORM CARD */}
           <form className="card" onSubmit={handleSubmit(onHierarchyMapSubmit)}>
@@ -267,7 +266,6 @@ const HierarchyMapping = () => {
               {/* Reporting Officer */}
               <div
                 className={`field ${errors.reportingOfficer ? "invalid" : ""}`}
-                style={{ gridColumn: "1 / -1" }}
               >
                 <label className="lbl" htmlFor="reportingOfficer">
                   Reporting Officer <i>*</i>
@@ -293,7 +291,7 @@ const HierarchyMapping = () => {
               </div>
 
               {/* Status Toggle */}
-              <div className="field" style={{ gridColumn: "1 / -1" }}>
+              <div className="field">
                 <label className="lbl">
                   Status <i>*</i>
                 </label>
@@ -342,45 +340,6 @@ const HierarchyMapping = () => {
               </div>
             </div>
           </form>
-
-          {/* SIDEBAR COLUMN */}
-          <div className="col">
-            {/* Tips Card */}
-            <div className="card tips">
-              <h4>
-                <Lightbulb size={18} /> Hierarchy Tips
-              </h4>
-              <ul>
-                <li>
-                  Select the employee first, then choose who they report to.
-                </li>
-                <li>An employee cannot report to themselves.</li>
-                <li>
-                  Top-level officers (like HODs) should report to the CEO or
-                  remain unassigned if they are the head.
-                </li>
-              </ul>
-            </div>
-
-            {/* Info Card */}
-            <div className="card">
-              <div className="chd">
-                <h3>Note</h3>
-              </div>
-              <div className="cb">
-                <p
-                  style={{
-                    fontSize: "12.5px",
-                    color: "var(--mut)",
-                    lineHeight: "1.5",
-                  }}
-                >
-                  The reporting officer you select will be the one who reviews
-                  tasks and approves extensions for this employee.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </Layout>

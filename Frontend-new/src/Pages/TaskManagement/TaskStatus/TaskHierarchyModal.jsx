@@ -409,7 +409,6 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
         style={{
           maxWidth: 900,
           width: "100%",
-          height: "700px",
           maxHeight: "90vh",
           overflow: "hidden",
         }}

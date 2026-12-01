@@ -173,10 +173,7 @@ const FrmAddTaskType = () => {
         </section>
 
         {/* FORM & SIDEBAR GRID */}
-        <div
-          className="grid r2"
-          style={{ gridTemplateColumns: "1fr 320px", gap: "24px" }}
-        >
+        <div className="grid">
           {/* MAIN FORM CARD */}
           <form className="card" onSubmit={handleSubmit(onSubmit)}>
             <div className="chd bd">
@@ -278,9 +275,7 @@ const FrmAddTaskType = () => {
               </div>
 
               {/* Description (Spans full width) */}
-              <div
-                className={`field ${errors.description ? "invalid" : ""}`}
-              >
+              <div className={`field ${errors.description ? "invalid" : ""}`}>
                 <SpeechToTextTextarea
                   id="description"
                   label="Description"
@@ -335,46 +330,6 @@ const FrmAddTaskType = () => {
               </div>
             </div>
           </form>
-
-          {/* SIDEBAR COLUMN */}
-          <div className="col">
-            {/* Tips Card */}
-            <div className="card tips">
-              <h4>
-                <Lightbulb size={18} /> Tips
-              </h4>
-              <ul>
-                <li>
-                  Use a short, clear name, e.g. <b>Safety Inspection</b> or{" "}
-                  <b>Data Migration</b>.
-                </li>
-                <li>
-                  Task types are scoped to a ULB. Pick the ULB that will use it.
-                </li>
-                <li>
-                  Describe the work covered so HODs pick the right type when
-                  assigning.
-                </li>
-              </ul>
-            </div>
-
-            {/* Examples Card */}
-            <div className="card">
-              <div className="chd">
-                <h3>Examples</h3>
-              </div>
-              <div
-                className="cb"
-                style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}
-              >
-                <span className="pill ind np">Safety Inspection</span>
-                <span className="pill grn np">Data Migration</span>
-                <span className="pill amb np">Field Survey</span>
-                <span className="pill gry np">Report Preparation</span>
-                <span className="pill red np">Complaint Resolution</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </Layout>

@@ -17,27 +17,28 @@ body {
   width: 100%;
 }
 
-a{
+a {
   font-size: 14px;
 }
 
-th{
+th {
   font-size: 14px;
 }
 
-button{
+button {
   font-size: 15px;
 }
 
-label{
+label {
   font-size: 15px;
 }
 
-td, span{
+td,
+span {
   font-size: 15px;
 }
 
-p{
+p {
   font-size: 15px;
 }
 
@@ -60,9 +61,8 @@ p{
     text-rendering: optimizeLegibility;
   }
 
-  /* Blue selection — was emerald */
   ::selection {
-    background-color: rgba(59, 130, 246, 0.22);
+    background-color: rgb(204, 214, 243);
     color: rgb(30, 58, 138);
   }
 }
@@ -188,35 +188,12 @@ p{
   border-radius: 9px;
   color: #3d4668;
   font-weight: 600;
-  transition: background .15s;
+  transition: background 0.15s;
 }
 .menu-item:hover {
   background: #f4f5ff;
   color: var(--pri);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ==========================================================================
    Performance Assessment System – Ahilyanagar Municipal Corporation
@@ -1328,7 +1305,7 @@ textarea.input {
   color: var(--mut);
 }
 .switch {
-  height: 48px;
+  height: 42px;
   border: 1px solid #dcdfff;
   background: #f4f5ff;
   border-radius: 12px;
