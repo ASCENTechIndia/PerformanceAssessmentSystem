@@ -29,6 +29,8 @@ const TaskStatus = () => {
 
   const task = location.state?.task;
 
+  console.log(task);
+
   // States
   const [statusOptions, setStatusOptions] = useState([]);
   const [files, setFiles] = useState([]);
@@ -569,11 +571,11 @@ const TaskStatus = () => {
               Status flow
             </h4>
             <div className="tl">
-              <div className="ti on">
+              <div className={`ti ${task.statusName === "Assigned" ? "on" : ""}`}>
                 <b>Assigned</b>
                 <small>Task received and waiting to start</small>
               </div>
-              <div className="ti">
+              <div className={`ti ${task.statusName === "In Progress" ? "on" : ""}`}>
                 <b>In Progress</b>
                 <small>You have started working on the task</small>
               </div>
@@ -581,7 +583,7 @@ const TaskStatus = () => {
                 <b>Submitted for review</b>
                 <small>Work sent to your reporting officer</small>
               </div>
-              <div className="ti">
+              <div className={`ti ${task.statusName === "Completed" ? "on" : ""}`}>
                 <b>Completed / Rework</b>
                 <small>Approved, or sent back with comments</small>
               </div>
