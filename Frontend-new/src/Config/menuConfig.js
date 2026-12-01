@@ -149,6 +149,12 @@ export const STATIC_MENU = [
         PAGEPATH: "/master/HierarchyMapping",
         ICON: GitGraph,
       },
+      {
+        MENUID: 406,
+        MENUTITLE: "Task Search",
+        PAGEPATH: "/master/task-search",
+        ICON: GitGraph,
+      },
     ],
   },
 
