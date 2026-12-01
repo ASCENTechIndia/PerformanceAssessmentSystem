@@ -54,11 +54,13 @@ const Login = () => {
     setLoading(true);
     if (!formData.in_UserId || !formData.in_password) {
       setError("Username and password are required.");
+      setLoading(false);
       return;
     }
 
     if (!isCaptchaValid) {
       setError("Invalid Captcha. Please try again.");
+      setLoading(false);
       return;
     }
 
@@ -73,8 +75,9 @@ const Login = () => {
         (res.data?.result?.out_ErrorCode !== 0 && !res.data.token)
       ) {
         setError(res.data?.message || "Invalid username or password.");
-        setCaptchaKey((prev) => prev + 1); // 🔄 refresh captcha
+        setCaptchaKey((prev) => prev + 1);
         setIsCaptchaValid(false);
+        setLoading(false);
         return; // stop execution here
       }
 

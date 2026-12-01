@@ -96,21 +96,6 @@ const TaskList = () => {
     }
   };
 
-  // File Handlers
-  const handleFileChange = (e) => {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
-
-    if (selected.size > 5 * 1024 * 1024) {
-      toast.error("File size must be less than or equal to 5 MB");
-      e.target.value = "";
-      return;
-    }
-
-    setFiles([selected]);
-    e.target.value = ""; // Allow selecting same file again
-  };
-
   const fetchStatusDropdown = async () => {
     try {
       const response = await apiClient.get("/getStatusDropdown");
@@ -133,17 +118,15 @@ const TaskList = () => {
   }, []);
 
   const filteredByFilters = useMemo(() => {
+    console.log("filers :", filters);
     const q = filters.search.trim().toLowerCase();
     return tasks.filter((t) => {
       const matchSearch =
         !q ||
         String(t.id).toLowerCase().includes(q) ||
         String(t.title).toLowerCase().includes(q);
-      const matchType = !filters.taskType || t.taskType === filters.taskType;
-      const matchParent =
-        !filters.parentTask || t.parent === filters.parentTask;
       const matchStatus = !filters.status || filters.status === t.statusName;
-      return matchSearch && matchType && matchParent && matchStatus;
+      return matchSearch && matchStatus;
     });
   }, [tasks, filters]);
 

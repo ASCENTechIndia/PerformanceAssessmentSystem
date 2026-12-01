@@ -49,30 +49,37 @@ export const ConfirmationProvider = ({ children }) => {
       {children}
 
       {isOpen && (
-        <div className="ov show">
+        <div className="ov show" onClick={handleCancel}>
           {/* Modal Panel */}
           <div className="modal" style={{ maxWidth: "450px" }}>
             {/* Header (Using new .mh class) */}
             <div className="mh">
-              <button
-                type="button"
-                className="x"
-                onClick={handleCancel}
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="mt">
-                <div
-                  className="hic"
-                  style={{ background: "rgba(255,255,255,0.15)" }}
-                >
-                  <AlertTriangle size={24} />
+              <div className="flex justify-between items-center">
+                <div className="flex gap-2">
+                  <div
+                    className="hic"
+                    style={{ background: "rgba(255,255,255,0.15)" }}
+                  >
+                    <AlertTriangle size={24} />
+                  </div>
+                  <div>
+                    <h2>{title}</h2>
+                    <div className="ms">Please confirm your action</div>
+                  </div>
                 </div>
                 <div>
-                  <h2>{title}</h2>
-                  <div className="ms">Please confirm your action</div>
+                  <button
+                    type="button"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.15)",
+                      borderRadius: "9px",
+                      padding: "6px",
+                    }}
+                    onClick={handleCancel}
+                    aria-label="Close"
+                  >
+                    <X size={20} />
+                  </button>
                 </div>
               </div>
             </div>
