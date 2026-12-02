@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import Layout from "../../../Components/Layout";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
+import { Link } from "react-router-dom";
 
 const TaskSearch = () => {
   const { user } = useAuth();
@@ -183,7 +184,7 @@ const TaskSearch = () => {
               </div>
               <div>
                 <div className="crumb">
-                  <a href="/dashboard">Home</a> › Task Management › Task Search
+                  <Link to="/dashboard">Home</Link> › Task Management › Task Search
                 </div>
                 <h1>Task Explorer</h1>
                 <p>Search and view tasks across the organizational hierarchy</p>
