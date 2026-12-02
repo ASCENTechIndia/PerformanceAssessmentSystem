@@ -448,8 +448,13 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
                 type="text"
                 placeholder="Enter Remark"
                 className="input"
-                {...register("actionRemark")}
+                {...register("actionRemark", { required: "Required" })}
               />
+              {errors.actionRemark && (
+                <div className="em" style={{ display: "flex" }}>
+                  <AlertTriangle size={14} /> {errors.actionRemark.message}
+                </div>
+              )}
             </div>
 
             {/* Documents */}
