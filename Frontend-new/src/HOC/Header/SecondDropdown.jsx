@@ -55,7 +55,7 @@ const SecondDropdown = ({ userName = "Admin" }) => {
           </div>
         </div>
 
-        <MenuItem>
+        {/* <MenuItem>
           <a href="/profile" className="menu-item">
             <User className="i" /> My Profile
           </a>
@@ -65,7 +65,7 @@ const SecondDropdown = ({ userName = "Admin" }) => {
           <a href="/change-password" className="menu-item">
             <Lock className="i" /> Change Password
           </a>
-        </MenuItem>
+        </MenuItem> */}
 
         {/* Separator line */}
         <div
