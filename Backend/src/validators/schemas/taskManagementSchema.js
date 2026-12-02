@@ -259,8 +259,8 @@ export const aoptTaskAssignmentInsUpdSchema = z.object({
 
   IN_meetingreference: z
     .string({
-      required_error: "Metting reference is required",
-      invalid_type_error: "Metting reference must be string",
+      required_error: "Meeting reference is required",
+      invalid_type_error: "Meeting reference must be string",
     })
     .nullable()
     .optional(),
@@ -272,6 +272,10 @@ export const aoptTaskAssignmentInsUpdSchema = z.object({
     })
     .trim()
     .min(1, "UserId is required"),
+
+  IN_FILENAME: z.string().nullable().optional(),
+  IN_FILEDOC: z.string().nullable().optional(),
+  IN_FILETYPE: z.string().nullable().optional(),
 });
 
 export const aoptTaskProgressUpdSchema = z.object({
@@ -314,9 +318,9 @@ export const aoptTaskProgressUpdSchema = z.object({
 
   // Optional attachments
   IN_FILENAME: z.string().nullable().optional(),
-  
+
   // Base64 string can be very long, so we don't restrict length here
   IN_FILEDOC: z.string().nullable().optional(),
-  
+
   IN_FILETYPE: z.string().nullable().optional(),
 });

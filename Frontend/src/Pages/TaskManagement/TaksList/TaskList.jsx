@@ -10,18 +10,34 @@ import AssignTaskModal from "./AssignTaskModal";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
+import ViewTaskModal from "./ViewTaskModal";
 
 const mapApiRow = (row) => ({
   id: row.TASK_ID || "",
   rawId: Number(row.TASK_ID),
   title: row.TASK_TITLE || "",
   expectedDuration: Number(row.EXCEPCTEDDAYS ?? 0),
-  parent: row.PARENTID || "", 
+  parent: row.PARENTID || "",
   createdAt: row.INSDT,
   active: String(row.ISACTIVE).toUpperCase() === "Y",
-  taskType: null,
+  taskType: row.TASKTYPE_NAME || null,
+  taskTypeCode: row.TASKTYPE || "",
   assignedTo: null,
   hasSubTask: false,
+  bgColor: row.BGCOLOR || "#e2e8f0",
+  foreColor: row.FORECOLOR || "#334155",
+  statusName: row.STATUSNAME || "",
+  statusId: row.STATUSID,
+  description: row.DESCRIPTION || "",
+  completionCriteria: row.COMPLETE_CRITERIA || "",
+  taskTypeId: row.TASKTYPE_ID,
+  assignTo: row.ASSIGNTO_ENGNAME || "",
+  assignBy: row.CREATEBY_ENGNAME || "",
+  taskAssignId: row.ASSIGNMENT_ID ?? "",
+  document: row.DOC ?? "",
+  documentName: row.FILENAME ?? "",
+  documentType: row.FILETYPE ?? "",
+  attachmentId: row.ATTACHMENT_ID ?? "",
 });
 
 const EMPTY_FILTERS = {
@@ -60,19 +76,27 @@ const TaskList = () => {
 
   const [tasks, setTasks] = useState([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState("my-task");
   const [assigningTask, setAssigningTask] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [statusOptions, setStatusOptions] = useState([]);
+  const [viewingTask, setViewingTask] = useState(null);
 
   const today = new Date().toISOString().split("T")[0];
 
   const fetchTasks = async () => {
+    if (!userId) {
+      alert("User Id is not set");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await apiClient.get("/getTaskList");
-
+      const res = await apiClient.get(`/getTaskList?userId=${userId}`);
       if (res?.success && Array.isArray(res.data)) {
         const mapped = res.data.map(mapApiRow);
+        // console.log(res.data);
+        // console.log(mapped);
+
         setTasks(mapped);
       } else {
         setTasks([]);
@@ -101,36 +125,29 @@ const TaskList = () => {
       const matchType = !filters.taskType || t.taskType === filters.taskType;
       const matchParent =
         !filters.parentTask || t.parent === filters.parentTask;
-      const matchStatus =
-        !filters.status || (filters.status === "Active" ? t.active : !t.active);
+      const matchStatus = !filters.status || filters.status === t.statusName;
       return matchSearch && matchType && matchParent && matchStatus;
     });
   }, [tasks, filters]);
 
+  // --- UPDATED TAB FILTER LOGIC ---
   const filteredByTab = useMemo(() => {
     switch (activeTab) {
       case "my-task":
-        
-        return filteredByFilters.filter(
-          (t) => !t.parent || t.parent === "0" || t.parent === 0,
-        );
+        return filteredByFilters.filter((t) => t.taskTypeCode !== "C");
       case "assigned-by-me":
-        return filteredByFilters.filter(
-          (t) => t.parent && t.parent !== "0" && t.parent !== 0,
-        );
+        return filteredByFilters.filter((t) => t.taskTypeCode !== "A");
       default:
         return filteredByFilters;
     }
   }, [filteredByFilters, activeTab]);
 
+  // --- UPDATED TAB COUNTS LOGIC ---
   const tabCounts = useMemo(
     () => ({
-      "my-task": filteredByFilters.filter(
-        (t) => !t.parent || t.parent === "0" || t.parent === 0,
-      ).length,
-      "assigned-by-me": filteredByFilters.filter(
-        (t) => t.parent && t.parent !== "0" && t.parent !== 0,
-      ).length,
+      "my-task": filteredByFilters.filter((t) => t.taskTypeCode !== "C").length,
+      "assigned-by-me": filteredByFilters.filter((t) => t.taskTypeCode !== "A")
+        .length,
     }),
     [filteredByFilters],
   );
@@ -209,7 +226,7 @@ const TaskList = () => {
       if (response.success && response.errorCode === 9999) {
         toast.success(response.errorMessage || "Task assigned");
         setAssigningTask(null);
-        fetchTasks(); // Refresh list
+        fetchTasks();
       } else {
         toast.error(response.errorMessage || "Failed to assign task");
       }
@@ -221,15 +238,35 @@ const TaskList = () => {
     }
   };
 
+  const fetchStatusDropdown = async () => {
+    try {
+      setLoading(true);
+
+      const response = await apiClient.get("/getStatusDropdown");
+
+      if (response.success && Array.isArray(response.data)) {
+        const formatted = response.data.map((item) => ({
+          label: item.STATUSNAME,
+          value: item.STATUSNAME,
+        }));
+
+        setStatusOptions(formatted);
+      }
+    } catch (err) {
+      setStatusOptions([]);
+      console.error(err);
+      toast.error(err.message || "Failed to fetch Status dropdown options");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStatusDropdown();
+  }, []);
+
   const taskTypeOptions = useMemo(
     () => [...new Set(tasks.map((t) => t.taskType).filter(Boolean))].sort(),
-    [tasks],
-  );
-  const parentTaskOptions = useMemo(
-    () =>
-      tasks
-        .filter((t) => t.hasSubTask && t.active)
-        .map((t) => ({ id: t.id, title: t.title })),
     [tasks],
   );
 
@@ -252,7 +289,7 @@ const TaskList = () => {
           onFilterChange={setFilter}
           onClear={clearFilters}
           taskTypes={taskTypeOptions}
-          parentTasks={parentTaskOptions}
+          statusOptions={statusOptions}
           onCreate={() => setCreateOpen(true)}
         />
 
@@ -264,7 +301,12 @@ const TaskList = () => {
           />
 
           {tasks?.length > 0 && (
-            <TaskListTable tasks={filteredByTab} onAssign={handleAssign} />
+            <TaskListTable
+              tasks={filteredByTab}
+              onAssign={handleAssign}
+              allowAssign={activeTab === "my-task"}
+              onView={(task) => setViewingTask(task)}
+            />
           )}
         </div>
 
@@ -289,9 +331,17 @@ const TaskList = () => {
       />
       <AssignTaskModal
         open={!!assigningTask}
-        onClose={() => setAssigningTask(null)}
+        onClose={() => {
+          setAssigningTask(null);
+          fetchTasks();
+        }}
         task={assigningTask}
-        onAssign={handleAssignSubmit} // Uncommented and attached
+        onAssign={handleAssignSubmit}
+      />
+      <ViewTaskModal
+        open={!!viewingTask}
+        task={viewingTask}
+        onClose={() => setViewingTask(null)}
       />
     </Layout>
   );

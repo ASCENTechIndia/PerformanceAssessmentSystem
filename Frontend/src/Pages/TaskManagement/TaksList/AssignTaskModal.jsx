@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { CheckCircle2, X, Check, CalendarDays, Flag, User } from "lucide-react";
+import {
+  CheckCircle2,
+  X,
+  Check,
+  UploadCloud,
+  FileText,
+  Trash2,
+} from "lucide-react";
 import apiClient from "../../../../apiClient";
 import { toast } from "sonner";
 import { useAuth } from "../../../Context/AuthContext";
 import { useLoader } from "../../../Context/LoaderContext";
+import { useConfirmation } from "../../../Context/ConfirmationContext";
 
-/* ---------- Dummy options (replace with API data) ---------- */
-const DEPARTMENTS = [
-  { value: "engineering", label: "Engineering" },
-  { value: "accounts", label: "Accounts" },
-  { value: "hr", label: "Human Resources" },
-  { value: "sanitation", label: "Sanitation" },
-];
 
 const EMPLOYEES = [
   { id: "e1", name: "Sneha Patil", department: "engineering" },
@@ -20,11 +21,6 @@ const EMPLOYEES = [
   { id: "e3", name: "Priya Menon", department: "accounts" },
   { id: "e4", name: "Amit Patel", department: "accounts" },
 ];
-
-const STATUS = [
-  { value: "A", label: "Assigned" },
-  { value: "NA", label: "Not Assigned" }
-]
 
 const PRIORITIES = ["Low", "Medium", "High", "Critical"];
 
@@ -43,26 +39,48 @@ function formatDateToAPI(dateString) {
     "07": "Jul",
     "08": "Aug",
     "09": "Sep",
-    "10": "Oct",
-    "11": "Nov",
-    "12": "Dec"
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
   };
 
   return `${day}-${monthMap[month]}-${year}`;
-} 
+}
 
-const AssignTaskModal = ({
-  open,
-  onClose,
-  task,
-  onAssign,
-  createdBy = "Rajesh Kulkarni",
-}) => {
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+const formatFileSize = (bytes) => {
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(2)} KB`;
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const fileToBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.readAsDataURL(file);
+
+    reader.onload = () => {
+      const base64String = reader.result.split(",")[1];
+      resolve(base64String);
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Failed to read file"));
+    };
+  });
+};
+
+const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
   const { user } = useAuth();
   const { setLoading } = useLoader();
   const userId = user?.userId;
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
+  const { confirmAction } = useConfirmation();
 
   const {
     register,
@@ -79,10 +97,11 @@ const AssignTaskModal = ({
       assignedBy: "",
       expectedStart: "",
       expectedCompletion: "",
-      status: "",
+      status: "103",
       priority: task?.priority || "Medium",
       active: true,
       actionRemark: "",
+      document: [],
       meetingReference: "",
     },
     mode: "onBlur",
@@ -98,19 +117,6 @@ const AssignTaskModal = ({
   const [statusOptions, setStatusOptions] = useState([]);
   const [priorityOptions, setPriorityOptions] = useState([]);
 
-  /* Filter employees based on selected department */
-  const filteredEmployees = useMemo(
-    () =>
-      EMPLOYEES.filter(
-        (emp) => !selectedDepartment || emp.department === selectedDepartment,
-      ),
-    [selectedDepartment],
-  );
-
-  const selectedEmployee = filteredEmployees.find(
-    (e) => e.id === selectedEmployeeId,
-  );
-
   /* Reset form on open */
   useEffect(() => {
     if (open && task) {
@@ -121,6 +127,8 @@ const AssignTaskModal = ({
         expectedCompletion: "",
         priority: task.priority || "Medium",
         active: true,
+        actionRemark: "",
+        document: [],
         meetingReference: "",
       });
     }
@@ -142,12 +150,18 @@ const AssignTaskModal = ({
     try {
       setLoading(true);
 
-      const response = await apiClient.get("/getEmpDropdown?reportingId=90043&ulbId=2&deptId=287");
+      const response = await apiClient.get(
+        `/getEmpDropdown?reportingId=${userId}&ulbId=${ulbId}&deptId=287`,
+      );
 
-      if (response.success && Array.isArray(response.data) && response.data.length > 0) {
-        const formatted = response.data.map(item => ({
+      if (
+        response.success &&
+        Array.isArray(response.data) &&
+        response.data.length > 0
+      ) {
+        const formatted = response.data.map((item) => ({
           label: item.EMPLOYEE_NAME,
-          value: item.EMPLOYEE_ID
+          value: item.EMPLOYEE_ID,
         }));
 
         setAssignedToOptions(formatted);
@@ -157,11 +171,13 @@ const AssignTaskModal = ({
     } catch (err) {
       setAssignedToOptions([]);
       console.error(err);
-      toast.error(err.message || "Failed to fetch Assigned To employee dropdown");
+      toast.error(
+        err.message || "Failed to fetch Assigned To employee dropdown",
+      );
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const fetchStatusDropdown = async () => {
     try {
@@ -169,11 +185,15 @@ const AssignTaskModal = ({
 
       const response = await apiClient.get("/getStatusDropdown");
 
-      if (response.success && Array.isArray(response.data) && response.data.length > 0) {
-        const formatted = response.data.map(item => ({
+      if (
+        response.success &&
+        Array.isArray(response.data) &&
+        response.data.length > 0
+      ) {
+        const formatted = response.data.map((item) => ({
           ...item,
           label: item.STATUSNAME,
-          value: item.STATUSID
+          value: item.STATUSID,
         }));
 
         setStatusOptions(formatted);
@@ -185,35 +205,48 @@ const AssignTaskModal = ({
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const submit = async (data) => {
     try {
+      const confirmed = await confirmAction(
+        "Are you sure you want to assign this task? This action cannot be undone.",
+        "Assign Task"
+      );
+
+      if (!confirmed) return;
+
       setLoading(true);
 
-
       const payload = {
-        "IN_MODE": 1,
-        "IN_TASKASSIGNMENT_ID": null,
-        "IN_TASKID": Number(task.id),
-        "IN_DEPTID": Number(deptId),
-        "IN_ASSIGNEDBY": 90043,
-        "IN_ASSIGNEDTO": Number(data.assignedTo),
-        "IN_ASSIGNEDDATE": formatDateToAPI(today),
-        "IN_STARTDATE": formatDateToAPI(data.expectedStart),
-        "IN_DUEDATE": formatDateToAPI(data.expectedCompletion),
-        "IN_STATUSID": Number(data.status),
-        "IN_PRIORITY": data.priority,
-        "IN_FINISHEDDATE": null,
-        "IN_COMPLETEDDATE": null,
-        "IN_ISACTIVE": data.active ? "Y" : "N",
-        "IN_ACTIONREMARK": data.actionRemark,
-        "IN_meetingreference": data.meetingReference,
-        "IN_USERID": userId
-      }
+        IN_MODE: 1,
+        IN_TASKASSIGNMENT_ID: null,
+        IN_TASKID: Number(task.id),
+        IN_DEPTID: Number(deptId),
+        IN_ASSIGNEDBY: Number(userId),
+        IN_ASSIGNEDTO: Number(data.assignedTo),
+        IN_ASSIGNEDDATE: formatDateToAPI(today),
+        IN_STARTDATE: formatDateToAPI(data.expectedStart),
+        IN_DUEDATE: formatDateToAPI(data.expectedCompletion),
+        IN_STATUSID: Number(data.status),
+        IN_PRIORITY: data.priority,
+        IN_FINISHEDDATE: null,
+        IN_COMPLETEDDATE: null,
+        IN_ISACTIVE: data.active ? "Y" : "N",
+        IN_ACTIONREMARK: data.actionRemark,
+        IN_meetingreference: data.meetingReference,
+        IN_USERID: userId,
+        // IN_DOCUMENTS: data.document.map((file) => ({
+        //   DOCUMENTNAME: file.fileName,
+        //   DOCUMENTTYPE: file.fileType,
+        //   DOCUMENTBASE64: file.base64,
+        // })),
+      };
 
-
-      const response = await apiClient.post("/AOPT_TASKASSIGNMENT_INSUPD", payload);
+      const response = await apiClient.post(
+        "/AOPT_TASKASSIGNMENT_INSUPD",
+        payload,
+      );
       if (response.success && response.errorCode === 9999) {
         toast.success(response.errorMessage);
         reset();
@@ -227,7 +260,6 @@ const AssignTaskModal = ({
     } finally {
       setLoading(false);
     }
-
 
     // await new Promise((r) => setTimeout(r, 400));
     // const emp = EMPLOYEES.find((e) => e.id === data.assignedTo);
@@ -243,7 +275,6 @@ const AssignTaskModal = ({
       fetchStatusDropdown();
     }
   }, [user]);
-
 
   if (!open || !task) return null;
 
@@ -268,16 +299,22 @@ const AssignTaskModal = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="font-semibold text-slate-800" style={{
-                  fontSize: "20px",
-                }}>
+                <p
+                  className="font-semibold text-slate-800"
+                  style={{
+                    fontSize: "20px",
+                  }}
+                >
                   Assign Task
                 </p>
-                <span className="font-medium text-slate-400" style={{
-                  fontSize: "16px",
-                  alignSelf: "center",
-                  marginTop: 2
-                }}>
+                <span
+                  className="font-medium text-slate-400"
+                  style={{
+                    fontSize: "16px",
+                    alignSelf: "center",
+                    marginTop: 2,
+                  }}
+                >
                   Step 2 of 2 · Assign to team
                 </span>
               </div>
@@ -433,7 +470,6 @@ const AssignTaskModal = ({
                   )}
                 </div>
 
-
                 {/* 4. Assigned Date */}
                 {/* <div>
                   <label className="pas-label">Assigned Date</label>
@@ -507,7 +543,6 @@ const AssignTaskModal = ({
                   {errors.status && (
                     <p className="pas-error">{errors.status.message}</p>
                   )}
-
                 </div>
 
                 {/* 8. Active Toggle */}
@@ -566,10 +601,7 @@ const AssignTaskModal = ({
 
             <div>
               <label className="pas-label">
-                Remark{" "}
-                <span className="text-rose-500">
-                  *
-                </span>
+                Remark <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -578,6 +610,176 @@ const AssignTaskModal = ({
                 {...register("actionRemark")}
               />
             </div>
+
+
+
+            {/* Multiple Document Upload */}
+            <div>
+              <label className="pas-label">
+                Documents <span className="text-rose-500">*</span>
+              </label>
+
+              <Controller
+                name="document"
+                control={control}
+                rules={{
+                  validate: (files) =>
+                    files?.length > 0 || "Please upload at least one document",
+                }}
+                render={({ field }) => {
+                  const files = Array.isArray(field.value) ? field.value : [];
+
+                  return (
+                    <div className="space-y-3">
+
+                      {/* Upload Area */}
+                      <label
+                        htmlFor="task-document"
+                        className="flex flex-col items-center justify-center w-full p-6
+            border-2 border-dashed border-slate-300 rounded-xl
+            bg-slate-50 hover:bg-blue-50/50 hover:border-blue-400
+            cursor-pointer transition-all"
+                      >
+                        <div className="w-12 h-12 rounded-full bg-blue-100
+            flex items-center justify-center mb-3">
+                          <UploadCloud className="w-6 h-6 text-blue-600" />
+                        </div>
+
+                        <p className="text-sm font-semibold text-slate-700">
+                          Click to upload documents
+                        </p>
+
+                        <p className="text-xs text-slate-500 mt-1">
+                          Multiple files allowed · Each file must be smaller than 10 MB
+                        </p>
+
+                        <input
+                          id="task-document"
+                          type="file"
+                          multiple
+                          className="hidden"
+                          onBlur={field.onBlur}
+                          onChange={async (e) => {
+                            const selectedFiles = Array.from(e.target.files || []);
+
+                            if (!selectedFiles.length) return;
+
+                            // Validate file size (each file must be less than 10 MB)
+                            const invalidFiles = selectedFiles.filter(
+                              (file) => file.size >= MAX_FILE_SIZE
+                            );
+
+                            if (invalidFiles.length > 0) {
+                              toast.error(
+                                `These files must be smaller than 10 MB: ${invalidFiles
+                                  .map((file) => file.name)
+                                  .join(", ")}`
+                              );
+
+                              e.target.value = "";
+                              return;
+                            }
+
+                            try {
+                              const convertedFiles = await Promise.all(
+                                selectedFiles.map(async (file) => {
+                                  const base64 = await fileToBase64(file);
+
+                                  return {
+                                    fileName: file.name,
+                                    fileType: file.type || "application/octet-stream",
+                                    fileSize: file.size,
+                                    base64,
+                                  };
+                                })
+                              );
+
+                              const existingFiles = Array.isArray(field.value)
+                                ? field.value
+                                : [];
+
+                              field.onChange([...existingFiles, ...convertedFiles]);
+
+                            } catch (error) {
+                              console.error(error);
+                              toast.error("Unable to process selected files");
+                            }
+
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+
+                      {/* Selected Files */}
+                      {files.length > 0 && (
+                        <div className="space-y-2">
+
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-semibold text-slate-700">
+                              Selected Documents ({files.length})
+                            </p>
+
+                            <span className="text-xs font-medium text-blue-600">
+                              {files.length} file(s)
+                            </span>
+                          </div>
+
+                          {files.map((file, index) => (
+                            <div
+                              key={`${file.fileName}-${index}`}
+                              className="flex items-center justify-between gap-3
+                  p-3 rounded-xl border border-blue-200 bg-blue-50/50"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+
+                                <div className="w-10 h-10 shrink-0 rounded-lg
+                    bg-blue-100 flex items-center justify-center">
+                                  <FileText className="w-5 h-5 text-blue-600" />
+                                </div>
+
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-slate-800 truncate">
+                                    {file.fileName}
+                                  </p>
+
+                                  <p className="text-xs text-slate-500 mt-1">
+                                    {file.fileType}
+                                    {" · "}
+                                    {formatFileSize(file.fileSize)}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  field.onChange(
+                                    files.filter((_, i) => i !== index)
+                                  );
+                                }}
+                                className="p-2 shrink-0 rounded-lg text-rose-500
+                    hover:bg-rose-100 transition-colors"
+                                title="Remove document"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {errors.document && (
+                        <p className="pas-error">
+                          {errors.document.message}
+                        </p>
+                      )}
+                    </div>
+                  )
+                }}
+              />
+            </div>
+
+
 
             {/* ────────── Meeting Reference ────────── */}
             <div>
@@ -601,17 +803,7 @@ const AssignTaskModal = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex-shrink-0">
-          <p className="text-[11.5px] text-slate-500 max-w-[60%] leading-snug">
-            {selectedEmployee ? (
-              <>
-                <b>{selectedEmployee.name}</b> will be notified and the task
-                will appear in their <b>My Tasks</b>.
-              </>
-            ) : (
-              "The assignee will be notified and the task will appear in their My Tasks."
-            )}
-          </p>
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex-shrink-0">
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}

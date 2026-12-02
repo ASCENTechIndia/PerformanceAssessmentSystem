@@ -120,6 +120,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
   const ext = getExt(attachment);
   const isPdf = ext === "pdf";
   const isImage = ["jpg", "jpeg", "png", "gif", "webp"].includes(ext);
+  // TASK_TITLE
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -141,7 +142,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
               Task Progress Details
             </h2>
             <p className="text-[12px] text-slate-500 mt-0.5">
-              PRG-{data.TASKPROGRESS_ID} • ASG-{data.TASKASSIGNID}
+              Task Progress Id: {data.TASKPROGRESS_ID} • Assign Id: {data.TASKASSIGNID}
             </p>
           </div>
           <button

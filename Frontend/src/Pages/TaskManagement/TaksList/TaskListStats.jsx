@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { ListTodo, CheckCircle2, UserX, GitBranch, CirclePlay } from "lucide-react";
+import {
+  ListTodo,
+  CheckCircle2,
+  UserX,
+  GitBranch,
+  CirclePlay,
+} from "lucide-react";
 
 const StatCard = ({ label, value, color, icon: Icon }) => {
   const palette = {
@@ -59,7 +65,10 @@ const StatCard = ({ label, value, color, icon: Icon }) => {
         >
           {label}
         </p>
-        <p className={`font-bold leading-none mt-0.5 ${p.text}`} style={{fontSize: "23px"}}>
+        <p
+          className={`font-bold leading-none mt-0.5 ${p.text}`}
+          style={{ fontSize: "23px" }}
+        >
           {value}
         </p>
       </div>
@@ -74,11 +83,11 @@ const TaskListStats = ({ tasks }) => {
   const stats = useMemo(
     () => ({
       total: tasks.length,
-      active: tasks.filter((t) => t.active).length,
-      notAssigned: tasks.filter((t) => t.active && !t.assignedTo).length,
-      parentTasks: tasks.filter((t) => t.hasSubTask).length,
+      progress: tasks.filter((t) => t.statusName === "In Progress").length,
+      notAssigned: tasks.filter((t) => t.statusName === "Not Assign").length,
+      completedTasks: tasks.filter((t) => t.statusName === "Completed").length,
     }),
-    [tasks],
+    [tasks]
   );
 
   return (
@@ -90,8 +99,8 @@ const TaskListStats = ({ tasks }) => {
         icon={ListTodo}
       />
       <StatCard
-        label="Active"
-        value={stats.active}
+        label="In Progress"
+        value={stats.progress}
         color="orange"
         icon={CirclePlay}
       />
@@ -103,7 +112,7 @@ const TaskListStats = ({ tasks }) => {
       />
       <StatCard
         label="Completed Tasks"
-        value={stats.parentTasks}
+        value={stats.completedTasks}
         color="emerald"
         icon={CheckCircle2}
       />

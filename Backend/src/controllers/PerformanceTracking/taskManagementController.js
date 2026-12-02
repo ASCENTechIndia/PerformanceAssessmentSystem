@@ -36,12 +36,23 @@ async function getParentTaskDropdown(req, res) {
   let connection;
   try {
     connection = await getConnection();
+    const userId = req.query.userId;
+    const taskTypeId = req.query.taskTypeId;
+    if (!userId) {
+      return res.json({ success: false, errorMessage: "User Id is missing" });
+    }
+    if (!taskTypeId) {
+      return res.json({
+        success: false,
+        errorMessage: "Task Type ID is missing",
+      });
+    }
 
-    const query = `select task_id, task_title from view_task_list`;
+    const query = `select distinct task_id, task_title from view_task_list where insby=:userId and  tasktype_id=:taskTypeId`;
 
     const result = await connection.execute(
       query,
-      {},
+      { userId: userId, taskTypeId: taskTypeId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT },
     );
 
@@ -251,20 +262,26 @@ async function getTaskList(req, res) {
   let connection;
   try {
     connection = await getConnection();
+    const userId = req.query.userId;
+    if (!userId) {
+      return res.json({ success: false, errorMessage: "User Id is required" });
+    }
 
     const query = `SELECT a.task_id, a.task_title, a.excepcteddays, a.parentid, a.isactive,
-       a.insdt
-  FROM view_task_list a`;
+       a.insdt, a.tasktype, a.statusname, a.statusid, a.bgcolor, a.forecolor, a.description, a.complete_criteria, a.tasktype_id, a.tasktype_name, a.createby_engname, a.assignto_engname, a.assignment_id
+      FROM view_task_list a where insby=:userId`;
 
     const result = await connection.execute(
       query,
-      {},
+      { userId: userId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT },
     );
 
+    const rows = result.rows || [];
+
     res.json({
       success: true,
-      data: result.rows || [],
+      data: rows,
     });
   } catch (error) {
     console.error("getTaskList error:", error);
@@ -378,6 +395,9 @@ async function AOPT_TASKASSIGNMENT_INSUPD(req, res) {
             :IN_ACTIONREMARK,      
             :IN_meetingreference,
             :IN_USERID,            
+            :IN_FILENAME,
+            :IN_FILEDOC,
+            :IN_FILETYPE,
             :OUT_ERRORCODE,        
             :OUT_ERRORMSG
         );
@@ -413,6 +433,10 @@ async function AOPT_TASKASSIGNMENT_INSUPD(req, res) {
       IN_ACTIONREMARK: payload.IN_ACTIONREMARK,
       IN_meetingreference: payload.IN_meetingreference,
       IN_USERID: payload.IN_USERID,
+
+      IN_FILENAME: payload.IN_FILENAME,
+      IN_FILEDOC: payload.IN_FILEDOC,
+      IN_FILETYPE: payload.IN_FILETYPE,
 
       OUT_ERRORCODE: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       OUT_ERRORMSG: {
@@ -655,7 +679,7 @@ async function getTaskStatusList(req, res) {
 
     const query = `
       SELECT * FROM view_task_progress_list 
-      WHERE taskassignid = :taskAssignedId
+      WHERE taskid = :taskAssignedId
     `;
 
     const bind = {
@@ -761,6 +785,141 @@ async function getAttachmentDetails(req, res) {
   }
 }
 
+async function getAssignImage(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { assignId } = req.query;
+    if (!assignId) {
+      return res.json({
+        success: false,
+        errorMessage: "Assign Id is missing",
+      });
+    }
+
+    const query = `
+      select taskassignid,attachment_id,filename,filetype,file_doc from view_assign_list_doc where taskassignid=:assignId
+    `;
+
+    const bind = {
+      assignId: assignId,
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    const rows = result.rows || [];
+
+    for (const row of rows) {
+      row.IMG = await lobToBase64(row.FILE_DOC);
+
+      delete row.FILE_DOC;
+    }
+
+    res.json({
+      success: true,
+      data: rows,
+    });
+  } catch (error) {
+    console.error("getAttachmentDetails error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getTaskAssignList(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+    const userId = req.query.userId;
+    if (!userId) {
+      return res.json({ success: false, errorMessage: "User Id is missing" });
+    }
+
+    const query = `SELECT * FROM view_taskassigned_list where assignedby=:userId`;
+
+    const result = await connection.execute(
+      query,
+      { userId: userId },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT },
+    );
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getTaskAssignList error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getHierarchyViewData(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const taskId = req.query.taskId;
+    if (!taskId) {
+      return res.json({ success: false, errorMessage: "Task Id is required" });
+    }
+
+    const query = `
+      SELECT TASKMGMT.FUN_TASK_HIERARCHY_JSON(:taskId) AS JSON_DATA 
+      FROM DUAL
+    `;
+
+    const bind = { taskId: Number(taskId) };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+      fetchInfo: { JSON_DATA: { type: oracledb.STRING } },
+    });
+
+    const jsonString = result.rows[0]?.JSON_DATA || "{}";
+
+    let parsedData = {};
+    try {
+      parsedData = JSON.parse(jsonString);
+    } catch (e) {
+      console.error("Failed to parse hierarchy JSON string:", e);
+    }
+
+    res.json({
+      success: true,
+      data: parsedData,
+    });
+  } catch (error) {
+    console.error("getHierarchyViewData error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
 module.exports = {
   getParentTaskDropdown,
   getTaskTypeDropdown,
@@ -777,4 +936,7 @@ module.exports = {
   AOPT_TASK_PROGRESS_upd,
   getTaskStatusList,
   getAttachmentDetails,
+  getTaskAssignList,
+  getHierarchyViewData,
+  getAssignImage,
 };

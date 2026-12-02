@@ -12,6 +12,8 @@ import { useLoader } from "../../../Context/LoaderContext";
 import { toast } from "sonner";
 import apiClient from "../../../../apiClient";
 import { useAuth } from "../../../Context/AuthContext";
+import { useConfirmation } from "../../../Context/ConfirmationContext";
+import SpeechToTextTextarea from "../../../Components/SpeechToTextarea/SpeechToTextarea";
 
 const TASK_TYPE_OPTIONS = [
   "Inspection",
@@ -31,8 +33,10 @@ const CreateTaskModal = ({
   nextTaskId = "T-NEW",
 }) => {
   const { setLoading } = useLoader();
+  const { confirmAction } = useConfirmation();
   const { user } = useAuth();
   const userName = user?.username;
+  const userId = user?.userId;
   const ulbId = user?.ulbId;
   const [taskTypeOptions, setTaskTypeOptions] = useState([]);
   const [parentTaskOptions, setParentTaskOptions] = useState([]);
@@ -59,6 +63,7 @@ const CreateTaskModal = ({
   });
 
   const hasSubTask = watch("hasSubTask");
+  const watchTaskType = watch("taskType");
 
   useEffect(() => {
     if (open) {
@@ -76,16 +81,13 @@ const CreateTaskModal = ({
   }, [open, reset]);
 
   const [currentDateTime, setCurrentDateTime] = useState(new Date());
-  const now = new
+  const now = new useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentDateTime(new Date());
+    }, 1000);
 
-    useEffect(() => {
-      const interval = setInterval(() => {
-        setCurrentDateTime(new Date());
-      }, 1000);
-
-      return () => clearInterval(interval);
-    }, []);
-
+    return () => clearInterval(interval);
+  }, []);
 
   const createdOn = currentDateTime.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -95,10 +97,17 @@ const CreateTaskModal = ({
 
   const createdTime = currentDateTime.toLocaleTimeString("en-IN", {
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 
   const submit = async (data) => {
+    const confirmed = await confirmAction(
+      "Are you sure you want to create this task? This action cannot be undone.",
+      "Create Task"
+    );
+
+    if (!confirmed) return;
+
     await new Promise((r) => setTimeout(r, 400));
     onSubmit({
       ...data,
@@ -134,13 +143,25 @@ const CreateTaskModal = ({
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const fetchParentTaskDropdown = async () => {
+    if (!userId) {
+      alert("User Id is not set, please login and try again");
+      return;
+    }
+
+    if (!watchTaskType) {
+      alert("Select Task Type");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const response = await apiClient.get("/getParentTaskDropdown");
+      const response = await apiClient.get(
+        `/getParentTaskDropdown?userId=${userId}&taskTypeId=${encodeURIComponent(watchTaskType)}`,
+      );
 
       if (
         response.success &&
@@ -157,17 +178,17 @@ const CreateTaskModal = ({
         setParentTaskOptions([]);
       }
     } catch (err) {
-      setParentTaskOptions([])
+      setParentTaskOptions([]);
       console.error(err);
       toast.error(err.message || "Failed to fetch parent tasks");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
     fetchTaskTypeDropdown();
-    fetchParentTaskDropdown();
+    // fetchParentTaskDropdown();
   }, []);
 
   useEffect(() => {
@@ -176,8 +197,13 @@ const CreateTaskModal = ({
     }
   }, [hasSubTask, setValue]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (hasSubTask && watchTaskType) {
+      fetchParentTaskDropdown();
+    }
+  }, [hasSubTask, watchTaskType])
 
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -199,14 +225,20 @@ const CreateTaskModal = ({
               <ClipboardList className="w-5 h-5" strokeWidth={2.2} />
             </div>
             <div>
-              <p className="font-bold text-slate-800" style={{
-                fontSize: "20px"
-              }}>
+              <p
+                className="font-bold text-slate-800"
+                style={{
+                  fontSize: "20px",
+                }}
+              >
                 Create Task{" "}
-                <span className="font-medium text-slate-400" style={{
-                  fontSize: "15px",
-                  marginLeft: 2
-                }}>
+                <span
+                  className="font-medium text-slate-400"
+                  style={{
+                    fontSize: "15px",
+                    marginLeft: 2,
+                  }}
+                >
                   Step 1 of 2 · Create task
                 </span>
               </p>
@@ -269,24 +301,32 @@ const CreateTaskModal = ({
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="pas-label">
+            {/* <label htmlFor="description" className="pas-label">
               Description <span className="text-rose-500">*</span>
-            </label>
-            <textarea
+            </label> */}
+
+            <SpeechToTextTextarea
               id="description"
+              label="Description"
               rows={3}
-              placeholder="Describe what needs to be done, scope, expected outcome…"
-              className="pas-input resize-none"
-              aria-invalid={!!errors.description}
-              {...register("description", {
-                required: "Description is required",
-                minLength: { value: 20, message: "At least 20 characters" },
-                maxLength: { value: 1000, message: "Description should be of 1000 characters" }
-              })}
+              placeholder="Describe what needs to be done, scope, expected outcome..."
+              language="en-IN"
+              error={errors.description?.message}
+              register={register}
+              required="Description is required"
+              minLength={{
+                value: 20,
+                message: "At least 20 characters",
+              }}
+              maxLength={{
+                value: 1000,
+                message: "Description should be of 1000 characters",
+              }}
             />
-            {errors.description && (
+
+            {/* {errors.description && (
               <p className="pas-error">{errors.description.message}</p>
-            )}
+            )} */}
           </div>
 
           {/* Row: Task Type + Expected Duration */}
@@ -315,7 +355,8 @@ const CreateTaskModal = ({
 
             <div>
               <label htmlFor="expectedDuration" className="pas-label">
-                Expected Duration (in Days)<span className="text-rose-500">*</span>
+                Expected Duration (in Days)
+                <span className="text-rose-500">*</span>
               </label>
               {/* <select
                 id="expectedDuration"
@@ -352,7 +393,8 @@ const CreateTaskModal = ({
                     message: "Expected duration must be greater than 0",
                   },
                   validate: (value) =>
-                    Number.isInteger(value) || "Please enter a valid whole number",
+                    Number.isInteger(value) ||
+                    "Please enter a valid whole number",
                 })}
               />
 
@@ -410,7 +452,12 @@ const CreateTaskModal = ({
                   (optional)
                 </span>
               </label>
-              <select id="parent" className={`pas-input ${hasSubTask ? "" : "cursor-not-allowed"}`} {...register("parent")} disabled={!hasSubTask}>
+              <select
+                id="parent"
+                className={`pas-input ${hasSubTask ? "" : "cursor-not-allowed"}`}
+                {...register("parent")}
+                disabled={!hasSubTask}
+              >
                 <option value="">None (top-level)</option>
                 {parentTaskOptions.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -423,24 +470,20 @@ const CreateTaskModal = ({
 
           {/* Completion Criteria */}
           <div>
-            <label htmlFor="completionCriteria" className="pas-label">
-              Completion Criteria{" "}
-              <span className="text-slate-400 normal-case font-normal">
-                (optional)
-              </span>
-            </label>
-            <textarea
+            <SpeechToTextTextarea
               id="completionCriteria"
+              label="Completion Criteria (optional)"
               rows={2}
               placeholder="What defines a completed task? Any must-have deliverables…"
+              language="en-IN"
               className="pas-input resize-none"
-              {...register("completionCriteria", {
-                maxLength: { value: 500, message: "Max 500 characters" },
-              })}
+              error={errors.completionCriteria?.message}
+              register={register}
+              maxLength={{
+                value: 500,
+                message: "Max 500 characters",
+              }}
             />
-            {errors.completionCriteria && (
-              <p className="pas-error">{errors.completionCriteria.message}</p>
-            )}
           </div>
 
           {/* Auto-filled meta */}

@@ -1,0 +1,117 @@
+import { Eye, Pencil, UserPlus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+const formatDate = (iso) => {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Task Title</th>
+            <th>Task Type</th>
+            <th>Duration</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.length === 0 ? (
+            <tr className="no-rows">
+              <td colSpan={7}>No tasks match your filters</td>
+            </tr>
+          ) : (
+            tasks.map((task) => (
+              <tr key={task.id} data-row data-id={task.id}>
+                <td>
+                  <span className="idb">{task.id}</span>
+                </td>
+
+                <td className="tt">
+                  <b>{task.title}</b>
+                </td>
+
+                <td>{task.taskType || "—"}</td>
+
+                <td>{task.expectedDuration} days</td>
+
+                <td className="js-to">
+                  {task.assignTo || (
+                    <span style={{ color: "var(--mut)" }}>Unassigned</span>
+                  )}
+                </td>
+
+                <td>
+                  <span
+                    className="pill np"
+                    style={{
+                      backgroundColor: task.bgColor,
+                      color: task.foreColor,
+                    }}
+                  >
+                    {task.statusName}
+                  </span>
+                </td>
+
+                <td>
+                  {/* View */}
+                  <button
+                    className="ab"
+                    onClick={() => onView(task)}
+                    title="View Details"
+                  >
+                    <Eye size={16} />
+                  </button>
+
+                  {/* Assign — disabled on My Task tab, active on Assigned By Me */}
+                  <button
+                    className="ab p"
+                    disabled={allowAssign}
+                    onClick={() => onAssign(task)}
+                    title={
+                      allowAssign
+                        ? "Cannot assign on My Task tab"
+                        : "Assign Task"
+                    }
+                    style={
+                      allowAssign
+                        ? { opacity: 0.4, cursor: "not-allowed" }
+                        : undefined
+                    }
+                  >
+                    <UserPlus size={16} />
+                  </button>
+
+                  {/* Edit / Update progress */}
+                  <button
+                    className="ab p"
+                    onClick={() =>
+                      navigate("/Task/task-status", { state: { task } })
+                    }
+                    title="Update Progress"
+                  >
+                    <Pencil size={16} />
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default TaskListTable;
