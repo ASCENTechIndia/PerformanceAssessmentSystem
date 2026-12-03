@@ -55,7 +55,6 @@ const TaskProgressModal = ({ open, data, onClose }) => {
   const [attachment, setAttachment] = useState(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [fileUrl, setFileUrl] = useState("");
-  console.log(data);
 
   // Fetch attachment details when modal opens
   useEffect(() => {
