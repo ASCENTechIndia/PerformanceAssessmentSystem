@@ -460,7 +460,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
             {/* Documents */}
             <div className="field full">
               <label className="lbl">
-                Documents <i>*</i>
+                Documents
               </label>
 
               <Controller
