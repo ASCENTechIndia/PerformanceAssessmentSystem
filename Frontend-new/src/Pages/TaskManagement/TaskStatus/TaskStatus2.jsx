@@ -241,7 +241,7 @@ const TaskStatus2 = () => {
                           size={15}
                           style={{ color: "var(--mut)", flexShrink: 0 }}
                         />
-                        <b
+                        <span
                           style={{
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -251,7 +251,7 @@ const TaskStatus2 = () => {
                           title={task.TASK_TITLE}
                         >
                           {task.TASK_TITLE}
-                        </b>
+                        </span>
                       </div>
                     </td>
                     <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>

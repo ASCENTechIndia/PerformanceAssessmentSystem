@@ -40,7 +40,7 @@ const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
                 </td>
 
                 <td className="tt">
-                  <b>{task.title}</b>
+                  {task.title}
                 </td>
 
                 <td>{task.taskType || "—"}</td>
