@@ -25,6 +25,7 @@ import TaskStatusList from "./Pages/TaskManagement/TaskStatus/TaskStatusList.jsx
 import TaskStatus from "./Pages/TaskManagement/TaskUpdate/TaskStatus.jsx";
 import TaskStatus2 from "./Pages/TaskManagement/TaskStatus/TaskStatus2.jsx";
 import TaskSearch from "./Pages/Master/TaskSearch/TaskSearch.jsx";
+import TaskAssignmentRegister from "./Pages/Reports/TaskAssignmentRegister/TaskAssignmentRegister.jsx";
 
 function App() {
   const hostname = window.location.hostname;
@@ -68,6 +69,9 @@ function App() {
                   <Route path="/Task/ExtensionQueue" element={<ExtensionRequests />} />
                   <Route path="/performance/senior" element={<SeniorPerformanceDashboard />} />
                   <Route path="/performance/junior" element={<JuniorPerformanceDashboard />} />
+
+                  {/* Reports */}
+                  <Route path="/reports/task-assignment-register" element={<TaskAssignmentRegister />} />
 
                 </Routes>
               </ProtectedRoute>
