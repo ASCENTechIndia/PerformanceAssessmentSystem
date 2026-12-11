@@ -1,6 +1,6 @@
 import { PieChart, Pie, Tooltip, ResponsiveContainer } from "recharts";
 
-// Tooltip shown when you hover a donut section
+// Custom Tooltip for the donuts
 const OverdueTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   const { name, value, payload: entry } = payload[0];
@@ -18,6 +18,7 @@ const OverdueTooltip = ({ active, payload }) => {
         alignItems: "center",
         gap: 8,
         boxShadow: "0 8px 20px rgba(17,26,58,.25)",
+        zIndex: 100,
       }}
     >
       <span
@@ -35,9 +36,9 @@ const OverdueTooltip = ({ active, payload }) => {
   );
 };
 
-const TaskOverdueChart = ({ overdueData }) => {
-  const { total, overdue } = overdueData;
-  const overduePercentage = total > 0 ? Math.round((overdue / total) * 100) : 0;
+// Reusable Donut Item Component
+const DonutItem = ({ title, total, overdue }) => {
+  const overduePct = total > 0 ? Math.round((overdue / total) * 100) : 0;
   const onTrack = Math.max(0, total - overdue);
 
   const data =
@@ -47,99 +48,122 @@ const TaskOverdueChart = ({ overdueData }) => {
             name: "Overdue",
             value: overdue,
             fill: "var(--bad)",
-            pct: overduePercentage,
+            dot: "var(--bad)",
+            pct: overduePct,
           },
           {
             name: "On Track",
             value: onTrack,
             fill: "var(--okL)",
             dot: "var(--ok)",
-            pct: 100 - overduePercentage,
+            pct: 100 - overduePct,
           },
         ]
       : [{ name: "No tasks", value: 1, fill: "var(--okL)", empty: true }];
 
   return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1 }}>
+      <p style={{ fontSize: "12px", fontWeight: "700", color: "var(--mut)", marginBottom: "8px", textAlign: "center" }}>
+        {title}
+      </p>
+      <div style={{ position: "relative", width: 140, height: 140 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={50}
+              outerRadius={65}
+              startAngle={90}
+              endAngle={-270}
+              stroke="none"
+            />
+            <Tooltip
+              content={<OverdueTooltip />}
+              wrapperStyle={{ zIndex: 20, outline: "none" }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+
+        {/* Center text */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <b style={{ fontSize: "22px", color: "var(--bad)", lineHeight: 1 }}>
+            {overdue}
+          </b>
+          <div style={{ fontSize: "10px", color: "var(--mut)", marginTop: "2px" }}>
+            Overdue
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const TaskOverdueChart = ({ myTaskStats, assignedTaskStats }) => {
+  return (
     <div
       className="card"
-      style={{ padding: "24px", display: "flex", flexDirection: "column" }}
+      style={{
+        padding: "24px",
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+      }}
     >
-      <h3
-        style={{
-          fontSize: "14px",
-          fontWeight: "800",
-          marginBottom: "20px",
-          color: "var(--txt)",
-        }}
-      >
-        Task Overdue Analysis
-      </h3>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flex: 1,
-        }}
-      >
-        <div style={{ position: "relative", width: 150, height: 150 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={55}
-                outerRadius={75}
-                startAngle={90}
-                endAngle={-270}
-                stroke="none"
-              />
-              <Tooltip content={<OverdueTooltip />} wrapperStyle={{ zIndex: 20, outline: "none" }} />
-            </PieChart>
-          </ResponsiveContainer>
-
-          {/* Centre text (pointer-events none so hover still reaches the chart) */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              pointerEvents: "none",
-            }}
-          >
-            <b style={{ fontSize: "24px", color: "var(--bad)", lineHeight: 1 }}>
-              {overdue}
-            </b>
-            <div
-              style={{ fontSize: "11px", color: "var(--mut)", marginTop: "4px" }}
-            >
-              Overdue
-            </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+        <h3 style={{ fontSize: "14px", fontWeight: "800", color: "var(--txt)" }}>
+          Task Overdue Analysis
+        </h3>
+        {/* Legend */}
+        <div style={{ display: "flex", gap: "16px", fontSize: "11px", fontWeight: "600" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--bad)" }}></span>
+            Overdue
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--okL)" }}></span>
+            On Track
           </div>
         </div>
       </div>
 
-      {/* Legend */}
-      <div style={{ marginTop: "24px" }}>
-        <div className="leg">
-          <i style={{ background: "var(--bad)" }}></i>
-          <span style={{ color: "var(--mut)", fontSize: "12px" }}>
-            Overdue Tasks
-          </span>
-          <b style={{ color: "var(--txt)", fontSize: "13px" }}>{overdue}</b>
-        </div>
-        <div className="leg">
-          <i style={{ background: "var(--ok)" }}></i>
-          <span style={{ color: "var(--mut)", fontSize: "12px" }}>
-            On Track
-          </span>
-          <b style={{ color: "var(--txt)", fontSize: "13px" }}>{onTrack}</b>
-        </div>
+      {/* Two Donuts Side by Side */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-around",
+          flex: 1,
+          gap: "10px",
+        }}
+      >
+        {/* First Donut: My Tasks */}
+        <DonutItem
+          title="My Task"
+          total={myTaskStats.total}
+          overdue={myTaskStats.overdue}
+        />
+        
+        {/* Divider */}
+        <div style={{ width: "1px", height: "100px", background: "var(--line)" }} />
+
+        {/* Second Donut: Assigned/Created By Me */}
+        <DonutItem
+          title="Assigned/Created By Me"
+          total={assignedTaskStats.total}
+          overdue={assignedTaskStats.overdue}
+        />
       </div>
     </div>
   );

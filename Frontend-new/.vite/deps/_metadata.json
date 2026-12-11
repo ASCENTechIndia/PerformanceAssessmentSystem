@@ -2,7 +2,6 @@
   "hash": "1bd6bddb",
   "configHash": "00d051a0",
   "lockfileHash": "0fbec05c",
-<<<<<<< HEAD
   "browserHash": "0b35648a",
   "optimized": {
     "react": {
@@ -101,9 +100,4 @@
       "file": "chunk-PR4QN5HX.js"
     }
   }
-=======
-  "browserHash": "791b81b0",
-  "optimized": {},
-  "chunks": {}
->>>>>>> 74971144 (new design changes)
 }

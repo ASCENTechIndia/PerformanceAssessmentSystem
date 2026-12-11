@@ -129,7 +129,7 @@ p {
 }
 
 .pas-input {
-  @apply w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-[15px] text-slate-800 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15, 23, 42, 0.03)] transition-colors duration-150 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-400/15;
+  @apply w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-[15px] text-slate-800 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-400/15;
 }
 
 .pas-error {
@@ -142,7 +142,7 @@ p {
 
 /* ============ Buttons ============ */
 .submit-btn {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-blue-500 to-sky-400 shadow-[0_8px_20px_-8px_rgba(59, 130, 246, 0.6)] hover:from-blue-600 hover:to-sky-500 active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-blue-500 to-sky-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] hover:from-blue-600 hover:to-sky-500 active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .reset-btn {

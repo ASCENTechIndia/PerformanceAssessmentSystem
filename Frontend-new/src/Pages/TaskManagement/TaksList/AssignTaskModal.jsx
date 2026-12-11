@@ -187,7 +187,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
       if (!confirmed) return;
 
       setLoading(true);
-      const document = data.document[0];
+      const document = data.document[0] ?? "";
 
       const payload = {
         IN_MODE: 1,
@@ -207,9 +207,9 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
         IN_ACTIONREMARK: data.actionRemark,
         IN_meetingreference: data.meetingReference,
         IN_USERID: userId,
-        IN_FILENAME: document.fileName,
-        IN_FILEDOC: document.base64,
-        IN_FILETYPE: document.fileType,
+        IN_FILENAME: document.fileName || null,
+        IN_FILEDOC: document.base64 || null,
+        IN_FILETYPE: document.fileType || null ,
       };
 
       const response = await apiClient.post(
@@ -467,8 +467,8 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
                 name="document"
                 control={control}
                 rules={{
-                  validate: (files) =>
-                    files?.length > 0 || "Please upload at least one document",
+                  // validate: (files) =>
+                  //   files?.length > 0 || "Please upload at least one document",
                 }}
                 render={({ field }) => {
                   const files = Array.isArray(field.value) ? field.value : [];
