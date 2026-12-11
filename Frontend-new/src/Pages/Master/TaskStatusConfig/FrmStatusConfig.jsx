@@ -262,7 +262,7 @@ const FrmStatusConfig = () => {
                         </td>
                         <td>
                           <div className="tt">
-                            <b>{s.STATUSNAME || "—"}</b>
+                            {s.STATUSNAME || "—"}
                           </div>
                         </td>
                         <td>{s.DISPLAYORDER ?? "—"}</td>

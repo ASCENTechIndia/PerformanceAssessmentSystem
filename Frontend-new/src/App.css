@@ -916,8 +916,8 @@ body.side-collapsed .side {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  /* font-weight: 700; */
   padding: 4px 10px;
   border-radius: 20px;
   white-space: nowrap;
@@ -962,14 +962,14 @@ table {
   border-collapse: collapse;
 }
 th {
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 1px;
-  color: var(--mut2);
+  color: var(--txt);
   text-align: left;
   font-weight: 700;
   padding: 11px 16px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-top: 2px solid var(--mut2);
+  border-bottom: 2px solid var(--mut2);
   background: #fafbfe;
   text-transform: uppercase;
   white-space: nowrap;
@@ -991,16 +991,16 @@ table.compact td {
   padding-right: 11px;
 }
 .idb {
-  font-weight: 800;
+  /* font-weight: 800; */
   color: var(--pri);
   background: var(--priL);
   border-radius: 8px;
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .tt b {
   display: block;
-  font-size: 13.5px;
+  /* font-size: 13.5px; */
 }
 .tt small {
   color: var(--mut);
@@ -1037,9 +1037,9 @@ table.compact td {
   border: 0;
 }
 .code {
-  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
-  font-size: 10.5px;
-  font-weight: 700;
+  /* font-family: "DejaVu Sans Mono", ui-monospace, monospace; */
+  font-size: 12.5px;
+  /* font-weight: 700; */
   color: #3d4668;
   background: #f1f3fa;
   border-radius: 7px;
@@ -1047,9 +1047,9 @@ table.compact td {
 }
 .sr {
   color: var(--mut2);
-  font-weight: 700;
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
+  /* font-weight: 700; */
+  /* font-family: ui-monospace, monospace; */
+  /* font-size: 12px; */
 }
 .foot {
   display: flex;

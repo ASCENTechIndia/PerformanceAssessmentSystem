@@ -220,7 +220,9 @@ const EmployeeMappingList = () => {
                       <tr key={emp.EMP_ID}>
                         <td style={{ paddingLeft: "20px" }}>
                           <div className="tt">
-                            <b>{emp.EMP_NAME}</b>
+                            <span style={{
+                              display: "block"
+                            }}>{emp.EMP_NAME}</span>
                             <small
                               className="code"
                               style={{
@@ -237,7 +239,9 @@ const EmployeeMappingList = () => {
                         <td>
                           {emp.REPORTING_NAME ? (
                             <div className="tt">
-                              <b>{emp.REPORTING_NAME}</b>
+                              <span style={{
+                                display: "block"
+                              }}>{emp.REPORTING_NAME}</span>
                               <small
                                 className="code"
                                 style={{
