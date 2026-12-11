@@ -1,9 +1,67 @@
-const MonthlyBarChart = ({ monthlyData }) => {
-  const maxVal = Math.max(
-    ...monthlyData.flatMap((d) => [d.total, d.completed]),
-    10,
-  );
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
+// Top -> bottom order of the stacked bar
+const SERIES = [
+  { key: "total", label: "Total Tasks", color: "var(--pri)" },
+  { key: "completed", label: "Completed", color: "var(--cy)" },
+  { key: "assigned", label: "Assigned / Created", color: "#8b5cf6" },
+];
+
+// Tooltip: month + all three values
+const MonthTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null;
+  const row = payload[0].payload;
+
+  return (
+    <div
+      style={{
+        background: "var(--txt)",
+        color: "#fff",
+        padding: "10px 14px",
+        borderRadius: 12,
+        fontSize: 12,
+        boxShadow: "0 8px 20px rgba(17,26,58,.25)",
+        minWidth: 170,
+      }}
+    >
+      <div style={{ fontWeight: 800, marginBottom: 8 }}>{row.month}</div>
+      {SERIES.map((s) => (
+        <div
+          key={s.key}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "2px 0",
+            fontWeight: 600,
+          }}
+        >
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 2,
+              background: s.color,
+              flexShrink: 0,
+            }}
+          />
+          <span style={{ opacity: 0.85 }}>{s.label}</span>
+          <b style={{ marginLeft: "auto" }}>{row[s.key] ?? 0}</b>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const MonthlyBarChart = ({ monthlyData }) => {
   return (
     <div className="card" style={{ padding: "24px", height: "100%" }}>
       <div
@@ -11,6 +69,8 @@ const MonthlyBarChart = ({ monthlyData }) => {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
+          gap: "12px",
           marginBottom: "24px",
         }}
       >
@@ -25,209 +85,83 @@ const MonthlyBarChart = ({ monthlyData }) => {
           style={{
             display: "flex",
             gap: "16px",
+            flexWrap: "wrap",
             fontSize: "11px",
             fontWeight: "600",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "2px",
-                background: "var(--pri)",
-              }}
-            ></span>
-            Total
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "2px",
-                background: "var(--cy)",
-              }}
-            ></span>
-            Completed
-          </div>
-        </div>
-      </div>
-
-      {/* Chart Area */}
-      <div style={{ position: "relative", height: "220px" }}>
-        {/* Background Grid Lines */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            pointerEvents: "none",
-          }}
-        >
-          {[0, 1, 2, 3, 4].map((i) => (
+          {SERIES.map((s) => (
             <div
-              key={i}
-              style={{ borderTop: "1px dashed var(--line)", width: "100%" }}
-            ></div>
-          ))}
-        </div>
-
-        {/* Bars */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            height: "100%",
-            gap: "10px",
-            position: "relative",
-            zIndex: 1,
-            paddingBottom: "24px",
-          }}
-        >
-          {monthlyData.map((data, idx) => (
-            <div
-              key={idx}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                flex: 1,
-                height: "100%",
-                justifyContent: "flex-end",
-                gap: "8px",
-              }}
+              key={s.key}
+              style={{ display: "flex", alignItems: "center", gap: "6px" }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-end",
-                  gap: "4px",
-                  height: "100%",
-                  width: "100%",
-                  justifyContent: "center",
-                  position: "relative",
-                }}
-              >
-                {/* Total Bar */}
-                <div
-                  className="bar-wrapper"
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "flex-end",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "-30px",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      background: "var(--pri)",
-                      color: "#fff",
-                      padding: "4px 8px",
-                      borderRadius: "6px",
-                      fontSize: "11px",
-                      fontWeight: "600",
-                      whiteSpace: "nowrap",
-                      opacity: 0,
-                      pointerEvents: "none",
-                      transition: "opacity 0.2s ease",
-                      zIndex: 10,
-                    }}
-                    className="bar-tooltip"
-                  >
-                    Total: {data.total}
-                  </div>
-                  <div
-                    style={{
-                      width: "16px",
-                      height: `${(data.total / maxVal) * 100}%`,
-                      background: "var(--pri)",
-                      borderRadius: "4px 4px 0 0",
-                      transition: "height 0.3s ease, opacity 0.2s ease",
-                      cursor: "pointer",
-                    }}
-                    onMouseEnter={(e) => (e.target.style.opacity = "0.8")}
-                    onMouseLeave={(e) => (e.target.style.opacity = "1")}
-                  />
-                </div>
-
-                {/* Completed Bar */}
-                <div
-                  className="bar-wrapper"
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "flex-end",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "-30px",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      background: "var(--cy)",
-                      color: "#fff",
-                      padding: "4px 8px",
-                      borderRadius: "6px",
-                      fontSize: "11px",
-                      fontWeight: "600",
-                      whiteSpace: "nowrap",
-                      opacity: 0,
-                      pointerEvents: "none",
-                      transition: "opacity 0.2s ease",
-                      zIndex: 10,
-                    }}
-                    className="bar-tooltip"
-                  >
-                    Completed: {data.completed}
-                  </div>
-                  <div
-                    style={{
-                      width: "16px",
-                      height: `${(data.completed / maxVal) * 100}%`,
-                      background: "var(--cy)",
-                      borderRadius: "4px 4px 0 0",
-                      transition: "height 0.3s ease, opacity 0.2s ease",
-                      cursor: "pointer",
-                    }}
-                    onMouseEnter={(e) => (e.target.style.opacity = "0.8")}
-                    onMouseLeave={(e) => (e.target.style.opacity = "1")}
-                  />
-                </div>
-              </div>
-
-              {/* X-Axis Label */}
               <span
                 style={{
-                  fontSize: "11px",
-                  color: "var(--mut)",
-                  fontWeight: "600",
-                  position: "absolute",
-                  bottom: "0",
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "2px",
+                  background: s.color,
                 }}
-              >
-                {data.month}
-              </span>
+              ></span>
+              {s.label}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Hover Tooltip CSS */}
-      <style>
-        {`
-          .bar-wrapper:hover .bar-tooltip { opacity: 1 !important; }
-        `}
-      </style>
+      {/* Chart Area */}
+      <div style={{ width: "100%", height: 240 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={monthlyData}
+            margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+          >
+            <CartesianGrid
+              strokeDasharray="4 4"
+              vertical={false}
+              stroke="var(--line)"
+            />
+            <XAxis
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, fontWeight: 600, fill: "var(--mut)" }}
+            />
+            <YAxis
+              allowDecimals={false}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, fill: "var(--mut2)" }}
+            />
+            <Tooltip
+              content={<MonthTooltip />}
+              cursor={{ fill: "rgba(79,70,229,.06)" }}
+              wrapperStyle={{ zIndex: 20, outline: "none" }}
+            />
+
+            
+            <Bar
+              dataKey="assigned"
+              stackId="tasks"
+              fill="#8b5cf6"
+              barSize={32}
+            />
+            <Bar
+              dataKey="completed"
+              stackId="tasks"
+              fill="var(--cy)"
+              barSize={32}
+            />
+            <Bar
+              dataKey="total"
+              stackId="tasks"
+              fill="var(--pri)"
+              barSize={32}
+              radius={[6, 6, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 };

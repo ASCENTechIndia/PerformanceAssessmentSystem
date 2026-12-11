@@ -29,6 +29,17 @@ const walk = (nodes, fn) =>
     walk(n.children || [], fn);
   });
 
+const formatDate = (dateString) => {
+  if (!dateString) return "—";
+  return new Date(dateString).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 const StatusBadge = ({ name, bg, fg }) => (
   <span
     className="pill np"
@@ -41,11 +52,24 @@ const StatusBadge = ({ name, bg, fg }) => (
   </span>
 );
 
-const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
+const TreeNode = ({
+  node,
+  isRoot,
+  isLast,
+  collapsed,
+  onToggle,
+  expandedProgress,
+  progressData,
+  progressLoading,
+  onToggleProgress,
+}) => {
   const kids = node.children || [];
   const hasKids = kids.length > 0;
   const isCollapsed = collapsed.has(node.task_id);
   const inactive = node.isactive === "N";
+  const isProgressExpanded = expandedProgress.has(node.task_id);
+  const history = progressData[node.task_id] || [];
+  console.log("history data :", history)
 
   return (
     <li
@@ -234,7 +258,7 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
           </div>
         </div>
 
-        {/* Right side: status + expand */}
+        {/* Right side: status + expand + progress toggle */}
         <div
           style={{
             display: "flex",
@@ -243,7 +267,7 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
             gap: 8,
             flexShrink: 1,
             minWidth: 0,
-            maxWidth: "130px",
+            maxWidth: "140px",
           }}
         >
           <StatusBadge
@@ -281,7 +305,6 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
               <span style={{ minWidth: 0 }}>
                 {kids.length} Subtask{kids.length !== 1 ? "s" : ""}
               </span>
-
               <ChevronDown
                 size={14}
                 style={{
@@ -303,8 +326,115 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
               Not sub-divided
             </span>
           )}
+
+          {/* Progress Toggle Button */}
+          <button
+            type="button"
+            onClick={() => onToggleProgress(node.task_id)}
+            className="ab"
+            style={{
+              marginTop: 4,
+              fontSize: 10.5,
+              padding: "6px 8px",
+              width: "100%",
+              maxWidth: "130px",
+              background: isProgressExpanded ? "var(--priL)" : "var(--bg)",
+              color: isProgressExpanded ? "var(--pri)" : "var(--mut)",
+              border: "1px solid var(--line)",
+              borderRadius: 6,
+              fontWeight: 600,
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+            }}
+          >
+            {isProgressExpanded ? "Hide Progress" : "Show Progress"}
+          </button>
         </div>
       </div>
+
+      {/* Progress History Table (Inline) */}
+      {isProgressExpanded && (
+        <div
+          style={{
+            marginTop: 12,
+            background: "#fff",
+            borderRadius: 10,
+            border: "1px solid var(--line)",
+            overflow: "hidden",
+            boxShadow: "0 2px 8px rgba(15,23,42,0.05)",
+          }}
+        >
+          <div
+            style={{
+              padding: "10px 14px",
+              background: "var(--bg)",
+              borderBottom: "1px solid var(--line)",
+              fontSize: 12,
+              fontWeight: 700,
+              color: "var(--txt)",
+            }}
+          >
+            Progress History for Task #{node.task_id}
+          </div>
+          {progressLoading[node.task_id] ? (
+            <div style={{ padding: 16, fontSize: 12, color: "var(--mut)" }}>
+              Loading progress...
+            </div>
+          ) : history.length > 0 ? (
+            <div className="tbl-wrap" style={{ maxHeight: 220, overflowY: "auto" }}>
+              <table style={{ width: "100%", fontSize: 11.5 }}>
+                <thead>
+                  <tr>
+                    <th>Progress ID</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((item) => (
+                    <tr key={item.TASKPROGRESS_ID}>
+                      <td>
+                        <span className="idb">#{item.TASKPROGRESS_ID}</span>
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {formatDate(item.ACTIONDATE)}
+                      </td>
+                      <td>
+                        <span
+                          className="pill np"
+                          style={{
+                            backgroundColor: item.BGCOLOR || "#e2e8f0",
+                            color: item.FORECOLOR || "#334155",
+                          }}
+                        >
+                          {item.STATUSNAME}
+                        </span>
+                      </td>
+                      <td
+                        style={{
+                          maxWidth: 200,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          color: "var(--mut)",
+                        }}
+                        title={item.ACTIONREMARK}
+                      >
+                        {item.ACTIONREMARK || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div style={{ padding: 16, fontSize: 12, color: "var(--mut)" }}>
+              No progress history found for this task.
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Children */}
       {hasKids && !isCollapsed && (
@@ -317,6 +447,10 @@ const TreeNode = ({ node, isRoot, isLast, collapsed, onToggle }) => {
               isLast={i === kids.length - 1}
               collapsed={collapsed}
               onToggle={onToggle}
+              expandedProgress={expandedProgress}
+              progressData={progressData}
+              progressLoading={progressLoading}
+              onToggleProgress={onToggleProgress}
             />
           ))}
         </ul>
@@ -330,6 +464,11 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [collapsed, setCollapsed] = useState(new Set());
 
+  // New states for inline progress
+  const [expandedProgress, setExpandedProgress] = useState(new Set());
+  const [progressData, setProgressData] = useState({});
+  const [progressLoading, setProgressLoading] = useState({});
+
   useEffect(() => {
     if (!open || !taskId) return;
     let cancelled = false;
@@ -338,6 +477,8 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
       setLoading(true);
       setTree([]);
       setCollapsed(new Set());
+      setExpandedProgress(new Set());
+      setProgressData({});
       try {
         const res = await apiClient.get(
           `/getHierarchyViewData?taskId=${taskId}`,
@@ -369,6 +510,43 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
       window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
+
+  // Fetch progress history
+  const fetchProgressHistory = async (id) => {
+    setProgressLoading((prev) => ({ ...prev, [id]: true }));
+    try {
+      const res = await apiClient.get(
+        `/getTaskStatusList?taskAssignedId=${id}`,
+      );
+
+
+      console.log("resss :", res)
+      if (res.success && res.data) {
+        setProgressData((prev) => ({ ...prev, [id]: res.data }));
+      } else {
+        setProgressData((prev) => ({ ...prev, [id]: [] }));
+      }
+    } catch (err) {
+      toast.error("Failed to load progress history");
+    } finally {
+      setProgressLoading((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const toggleProgress = (id) => {
+    setExpandedProgress((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+        if (!progressData[id]) {
+          fetchProgressHistory(id);
+        }
+      }
+      return next;
+    });
+  };
 
   // Summary numbers
   const stats = useMemo(() => {
@@ -445,7 +623,7 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
           style={{
             padding: 20,
             overflowY: "auto",
-            display: 'block',
+            display: "block",
             background: "var(--surf2, #f8fafc)",
           }}
         >
@@ -506,6 +684,10 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
                   isLast
                   collapsed={collapsed}
                   onToggle={toggleNode}
+                  expandedProgress={expandedProgress}
+                  progressData={progressData}
+                  progressLoading={progressLoading}
+                  onToggleProgress={toggleProgress}
                 />
               ))}
             </ul>
@@ -521,7 +703,6 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
           }}
         >
           <span className="req">&nbsp;</span>
-
           <div className="acts">
             <button type="button" className="btn p" onClick={onClose}>
               Close

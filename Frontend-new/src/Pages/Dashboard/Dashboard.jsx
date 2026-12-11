@@ -6,7 +6,6 @@ import apiClient from "../../../apiClient";
 import { useAuth } from "../../Context/AuthContext";
 import { useLoader } from "../../Context/LoaderContext";
 
-// Import Components
 import DashboardStats from "./DashboardStats";
 import DashboardCharts from "./DashboardCharts";
 import DashboardRecentTasks from "./DashboardRecentTasks";
@@ -31,17 +30,32 @@ const Dashboard = () => {
 
   const [tasks, setTasks] = useState([]);
 
-  const [overdueData] = useState({ total: 120, overdue: 18 });
+  // 🔴 DUMMY DATA FOR MONTHLY CHART
   const [monthlyData] = useState([
-    { month: "Jul", total: 45, completed: 40 },
-    { month: "Aug", total: 52, completed: 48 },
-    { month: "Sep", total: 38, completed: 35 },
-    { month: "Oct", total: 65, completed: 55 },
-    { month: "Nov", total: 70, completed: 62 },
-    { month: "Dec", total: 48, completed: 30 },
+    { month: "Jul", total: 45, completed: 30, assigned: 10 },
+    { month: "Aug", total: 52, completed: 40, assigned: 12 },
+    { month: "Sep", total: 38, completed: 20, assigned: 15 },
+    { month: "Oct", total: 65, completed: 45, assigned: 20 },
+    { month: "Nov", total: 70, completed: 50, assigned: 15 },
+    { month: "Dec", total: 48, completed: 25, assigned: 23 },
   ]);
 
-  // Fetch Real Data for KPI & Recent Tasks
+
+  const [dummyMyTaskStats] = useState({
+    total: 42,
+    completed: 28,
+    overdue: 7,
+    percentage: 67,
+  });
+
+  const [dummyAssignedTaskStats] = useState({
+    total: 65,
+    completed: 48,
+    overdue: 12,
+    percentage: 74,
+  });
+
+  
   useEffect(() => {
     const fetchDashboardData = async () => {
       if (!userId) return;
@@ -60,40 +74,37 @@ const Dashboard = () => {
     fetchDashboardData();
   }, [userId]);
 
-  // Calculate Stats
+  // Calculate Stats (For KPI + Completion Donuts)
   const stats = useMemo(() => {
     const total = tasks.length;
     const completed = tasks.filter((t) => t.statusName === "Completed").length;
-    const inProgress = tasks.filter(
-      (t) => t.statusName === "In Progress",
-    ).length;
+    const inProgress = tasks.filter((t) => t.statusName === "In Progress").length;
     const notAssigned = tasks.filter(
-      (t) => t.statusName === "Not Assign" || !t.assignTo,
+      (t) => t.statusName === "Not Assign" || !t.assignTo
     ).length;
 
     const myTasks = tasks.filter((t) => t.taskTypeCode === "C");
     const assignedTasks = tasks.filter((t) => t.taskTypeCode === "A");
 
     const myTasksCompleted = myTasks.filter(
-      (t) => t.statusName === "Completed",
+      (t) => t.statusName === "Completed"
     ).length;
     const assignedTasksCompleted = assignedTasks.filter(
-      (t) => t.statusName === "Completed",
+      (t) => t.statusName === "Completed"
     ).length;
 
-    // ✅ FIX: Added 'completed' to the return objects
     return {
       main: { total, completed, inProgress, notAssigned },
       myTaskStats: {
         total: myTasks.length,
-        completed: myTasksCompleted, // Added
+        completed: myTasksCompleted,
         percentage: myTasks.length
           ? Math.round((myTasksCompleted / myTasks.length) * 100)
           : 0,
       },
       assignedTaskStats: {
         total: assignedTasks.length,
-        completed: assignedTasksCompleted, // Added
+        completed: assignedTasksCompleted,
         percentage: assignedTasks.length
           ? Math.round((assignedTasksCompleted / assignedTasks.length) * 100)
           : 0,
@@ -147,24 +158,27 @@ const Dashboard = () => {
           <DashboardStats stats={stats.main} />
         </section>
 
-        {/* MIDDLE SECTION: Completion Charts */}
-        {/* ✅ FIX: Now referencing values from the 'stats' object */}
+        {/* COMPLETION DONUTS (Real Data) */}
         <DashboardCharts
           myTaskStats={stats.myTaskStats}
           assignedTaskStats={stats.assignedTaskStats}
         />
 
-        {/* NEW SECTION: Monthly Bar Chart & Overdue Donut */}
+        {/* MONTHLY BAR + OVERDUE DONUTS */}
         <div
           className="grid r2"
           style={{ gridTemplateColumns: "2fr 1fr", gap: "20px" }}
         >
           <MonthlyBarChart monthlyData={monthlyData} />
-          <TaskOverdueChart overdueData={overdueData} />
+
+          <TaskOverdueChart
+            myTaskStats={dummyMyTaskStats}
+            assignedTaskStats={dummyAssignedTaskStats}
+          />
         </div>
 
-        {/* BOTTOM SECTION: Recent Tasks */}
-        <DashboardRecentTasks tasks={tasks} />
+        {/* RECENT TASKS */}
+        {/* <DashboardRecentTasks tasks={tasks} /> */}
       </div>
     </Layout>
   );
