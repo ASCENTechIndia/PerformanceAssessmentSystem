@@ -141,8 +141,6 @@ const TaskList = () => {
     }
   }, [filteredByFilters, activeTab]);
 
-  console.log(tasks);
-
   const tabCounts = useMemo(
     () => ({
       "my-task": filteredByFilters.filter((t) => t.taskTypeCode !== "C").length,
