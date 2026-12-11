@@ -95,7 +95,6 @@ const TaskList = () => {
       setLoading(false);
     }
   };
-  console.log(tasks);
 
   const fetchStatusDropdown = async () => {
     try {
