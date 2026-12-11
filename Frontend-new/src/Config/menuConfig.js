@@ -185,7 +185,7 @@ export const STATIC_MENU = [
       },
       {
         MENUID: 602,
-        MENUTITLE: "Task Status",
+        MENUTITLE: "Task Hierarchy",
         PAGEPATH: "/task-management/task-status",
         ICON: ListTodo,
       },
