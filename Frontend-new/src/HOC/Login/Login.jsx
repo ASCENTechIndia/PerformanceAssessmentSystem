@@ -93,9 +93,9 @@ const Login = () => {
       if (user.otpValidate === "Y") {
         console.log("OTP Validated. Redirecting to Dashboard...");
         localStorage.setItem("user", JSON.stringify(user));
-        window.location.href = "/task-management/tasks";
+        window.location.href = "/dashboard";
       } else {
-        window.location.href = "/task-management/tasks";
+        window.location.href = "/dashboard";
         // navigate();
       }
     } catch (err) {
