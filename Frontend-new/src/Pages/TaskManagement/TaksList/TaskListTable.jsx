@@ -31,7 +31,7 @@ const getDurationStyle = (createdAt, expectedDuration, status) => {
 
   if (status === "Completed") {
     return {
-      backgroundColor: "#dcfce7",
+      backgroundColor: "#b4f6cb",
       color: "#166534",
       padding: 8,
       borderRadius: "20px"
