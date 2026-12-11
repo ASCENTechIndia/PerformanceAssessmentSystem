@@ -22,13 +22,21 @@ const TaskListStats = ({ tasks }) => {
         </div>
       </div>
       <div className="k">
+        <div className="ki k-pink"><UserRoundCheck className="i" /></div>
+        <div>
+          <div className="l">Assigned</div>
+          <div className="v">{stats.assignedTasks}</div>
+          <div className="n">Task assigned</div>
+        </div>
+      </div>
+      {/* <div className="k">
         <div className="ki k-vio"><CirclePlay className="i" /></div>
         <div>
           <div className="l">In Progress</div>
           <div className="v">{stats.progress}</div>
           <div className="n">Being worked on</div>
         </div>
-      </div>
+      </div> */}
       <div className="k">
         <div className="ki k-red"><UserX className="i" /></div>
         <div>
@@ -43,14 +51,6 @@ const TaskListStats = ({ tasks }) => {
           <div className="l">Completed</div>
           <div className="v">{stats.completedTasks}</div>
           <div className="n">Closed</div>
-        </div>
-      </div>
-      <div className="k">
-        <div className="ki k-pink"><UserRoundCheck className="i" /></div>
-        <div>
-          <div className="l">Assigned</div>
-          <div className="v">{stats.assignedTasks}</div>
-          <div className="n">Task assigned</div>
         </div>
       </div>
     </div>
