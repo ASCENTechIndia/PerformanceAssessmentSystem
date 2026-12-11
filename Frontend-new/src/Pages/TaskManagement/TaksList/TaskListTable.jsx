@@ -29,14 +29,14 @@ const getDurationStyle = (createdAt, expectedDuration, status) => {
     (expectedCompletionDate - currentDate) / (1000 * 60 * 60 * 24)
   );
 
-  // if (status === "Completed") {
-  //   return {
-  //     backgroundColor: "#dcfce7",
-  //     color: "#166534",
-  //     padding: 8,
-  //     borderRadius: "20px"
-  //   };
-  // }
+  if (status === "Completed") {
+    return {
+      backgroundColor: "#dcfce7",
+      color: "#166534",
+      padding: 8,
+      borderRadius: "20px"
+    };
+  }
 
   if (remainingDays < 0) {
     return {
