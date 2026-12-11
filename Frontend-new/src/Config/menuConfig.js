@@ -191,6 +191,17 @@ export const STATIC_MENU = [
       },
     ],
   },
+  {
+    MENUID: 7,
+    MENUTITLE: "Reports",
+    children: [
+      {
+        MENUID: 701,
+        MENUTITLE: "Task Assignment Register",
+        PAGEPATH: "/reports/task-assignment-register"
+      }
+    ]
+  }
 ];
 
 export const ALL_NAV = [
