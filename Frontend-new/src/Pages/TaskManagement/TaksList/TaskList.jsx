@@ -118,7 +118,7 @@ const TaskList = () => {
   }, []);
 
   const filteredByFilters = useMemo(() => {
-    console.log("filers :", filters);
+    // console.log("filers :", filters);
     const q = filters.search.trim().toLowerCase();
     return tasks.filter((t) => {
       const matchSearch =
@@ -140,6 +140,8 @@ const TaskList = () => {
         return filteredByFilters;
     }
   }, [filteredByFilters, activeTab]);
+
+  console.log(tasks);
 
   const tabCounts = useMemo(
     () => ({
