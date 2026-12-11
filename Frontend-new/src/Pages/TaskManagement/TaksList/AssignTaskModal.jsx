@@ -237,7 +237,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
       fetchStatusDropdown();
     }
   }, [user]);
-  console.log(statusOptions);
+
   if (!open || !task) return null;
 
   return (

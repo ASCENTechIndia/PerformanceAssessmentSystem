@@ -10,7 +10,62 @@ const formatDate = (iso) => {
   });
 };
 
-const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
+const getDurationStyle = (createdAt, expectedDuration, status) => {
+  if (!createdAt || expectedDuration == null) return {};
+
+  const createdDate = new Date(createdAt);
+  const currentDate = new Date();
+
+  // Normalize dates to avoid time-related differences
+  createdDate.setHours(0, 0, 0, 0);
+  currentDate.setHours(0, 0, 0, 0);
+
+  const expectedCompletionDate = new Date(createdDate);
+  expectedCompletionDate.setDate(
+    expectedCompletionDate.getDate() + Number(expectedDuration)
+  );
+
+  const remainingDays = Math.ceil(
+    (expectedCompletionDate - currentDate) / (1000 * 60 * 60 * 24)
+  );
+
+  // if (status === "Completed") {
+  //   return {
+  //     backgroundColor: "#dcfce7",
+  //     color: "#166534",
+  //     padding: 8,
+  //     borderRadius: "20px"
+  //   };
+  // }
+
+  if (remainingDays < 0) {
+    return {
+      backgroundColor: "#ef6969",
+      color: "#f2ded2",
+      
+      padding: 8,
+      borderRadius: "20px"
+    };
+  }
+
+  if (remainingDays <= 2) {
+    return {
+      backgroundColor: "#fee2e2",
+      color: "#b91c1c",
+      padding: 8,
+      borderRadius: "20px"
+    };
+  }
+
+  return {
+    backgroundColor: "#f0f9f3",
+    color: "#040404",
+    padding: 8,
+    borderRadius: "20px"
+  };
+};
+
+const TaskListTable = ({ tasks, allowAssign, onView, onAssign, assignedColumnLabel }) => {
   const navigate = useNavigate();
 
   return (
@@ -22,7 +77,7 @@ const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
             <th>Task Title</th>
             <th>Task Type</th>
             <th>Duration</th>
-            <th>Assigned To</th>
+            <th>{assignedColumnLabel}</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -45,10 +100,20 @@ const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
 
                 <td>{task.taskType || "—"}</td>
 
-                <td>{task.expectedDuration} days</td>
+                <td>
+                  <span
+                    className="duration-badge"
+                    style={getDurationStyle(task.createdAt, task.expectedDuration, task.statusName)}
+                  >
+                    {task.expectedDuration} days
+                  </span>
+                </td>
 
                 <td className="js-to">
-                  {task.assignTo || (
+                  {/* {task.assignTo || (
+                    <span style={{ color: "var(--mut)" }}>Unassigned</span>
+                  )} */}
+                  {assignedColumnLabel === "Assigned By" ? task.assignBy : task.assignTo || (
                     <span style={{ color: "var(--mut)" }}>Unassigned</span>
                   )}
                 </td>

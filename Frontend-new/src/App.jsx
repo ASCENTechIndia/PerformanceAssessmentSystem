@@ -26,6 +26,8 @@ import TaskStatus from "./Pages/TaskManagement/TaskUpdate/TaskStatus.jsx";
 import TaskStatus2 from "./Pages/TaskManagement/TaskStatus/TaskStatus2.jsx";
 import TaskSearch from "./Pages/Master/TaskSearch/TaskSearch.jsx";
 import TaskAssignmentRegister from "./Pages/Reports/TaskAssignmentRegister/TaskAssignmentRegister.jsx";
+import TaskProgressReport from "./Pages/Reports/TaskProgressReport/TaskProgressReport.jsx";
+import PendingOverdueTaskReport from "./Pages/Reports/PendingOverdueTaskReport/PendingOverdueTaskReport.jsx";
 
 function App() {
   const hostname = window.location.hostname;
@@ -72,6 +74,8 @@ function App() {
 
                   {/* Reports */}
                   <Route path="/reports/task-assignment-register" element={<TaskAssignmentRegister />} />
+                  <Route path="/reports/task-progress-report" element={<TaskProgressReport />} />
+                  <Route path="/reports/pending-overdue-report" element={<PendingOverdueTaskReport />} />
 
                 </Routes>
               </ProtectedRoute>

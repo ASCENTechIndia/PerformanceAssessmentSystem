@@ -1,13 +1,15 @@
 import { useMemo } from "react";
-import { ListTodo, CheckCircle2, UserX, CirclePlay } from "lucide-react";
+import { ListTodo, CheckCircle2, UserX, CirclePlay, UserRoundCheck } from "lucide-react";
 
 const TaskListStats = ({ tasks }) => {
   const stats = useMemo(() => ({
     total: tasks.length,
     progress: tasks.filter((t) => t.statusName === "In Progress").length,
-    notAssigned: tasks.filter((t) => t.statusName === "Not Assign" || !t.assignTo).length,
+    notAssigned: tasks.filter((t) => t.statusName === "Not Assigned").length,
     completedTasks: tasks.filter((t) => t.statusName === "Completed").length,
+    assignedTasks: tasks.filter((t) => t.statusName === "Assigned").length
   }), [tasks]);
+
 
   return (
     <div className="kp">
@@ -20,13 +22,21 @@ const TaskListStats = ({ tasks }) => {
         </div>
       </div>
       <div className="k">
+        <div className="ki k-pink"><UserRoundCheck className="i" /></div>
+        <div>
+          <div className="l">Assigned</div>
+          <div className="v">{stats.assignedTasks}</div>
+          <div className="n">Task assigned</div>
+        </div>
+      </div>
+      {/* <div className="k">
         <div className="ki k-vio"><CirclePlay className="i" /></div>
         <div>
           <div className="l">In Progress</div>
           <div className="v">{stats.progress}</div>
           <div className="n">Being worked on</div>
         </div>
-      </div>
+      </div> */}
       <div className="k">
         <div className="ki k-red"><UserX className="i" /></div>
         <div>
