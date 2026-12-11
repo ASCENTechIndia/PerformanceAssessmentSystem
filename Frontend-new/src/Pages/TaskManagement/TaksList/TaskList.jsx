@@ -95,6 +95,7 @@ const TaskList = () => {
       setLoading(false);
     }
   };
+  console.log(tasks);
 
   const fetchStatusDropdown = async () => {
     try {
@@ -259,6 +260,9 @@ const TaskList = () => {
               onAssign={handleAssign}
               allowAssign={activeTab === "my-task"}
               onView={(task) => setViewingTask(task)}
+              assignedColumnLabel={
+                activeTab === "my-task" ? "Assigned By" : "Assigned To"
+              }
             />
           )}
         </div>

@@ -10,7 +10,7 @@ const formatDate = (iso) => {
   });
 };
 
-const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
+const TaskListTable = ({ tasks, allowAssign, onView, onAssign, assignedColumnLabel }) => {
   const navigate = useNavigate();
 
   return (
@@ -22,7 +22,7 @@ const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
             <th>Task Title</th>
             <th>Task Type</th>
             <th>Duration</th>
-            <th>Assigned To</th>
+            <th>{assignedColumnLabel}</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -48,7 +48,10 @@ const TaskListTable = ({ tasks, allowAssign, onView, onAssign }) => {
                 <td>{task.expectedDuration} days</td>
 
                 <td className="js-to">
-                  {task.assignTo || (
+                  {/* {task.assignTo || (
+                    <span style={{ color: "var(--mut)" }}>Unassigned</span>
+                  )} */}
+                  {assignedColumnLabel === "Assigned By" ? task.assignBy : task.assignTo || (
                     <span style={{ color: "var(--mut)" }}>Unassigned</span>
                   )}
                 </td>
