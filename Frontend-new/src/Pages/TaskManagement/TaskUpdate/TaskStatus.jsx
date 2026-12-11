@@ -29,7 +29,7 @@ const TaskStatus = () => {
 
   const task = location.state?.task;
 
-  console.log(task);
+  // console.log(task);
 
   // States
   const [statusOptions, setStatusOptions] = useState([]);
@@ -151,6 +151,7 @@ const TaskStatus = () => {
         IN_FILEDOC: fileBase64,
         IN_FILETYPE: fileType,
       };
+
       const response = await apiClient.post("/AOPT_TASK_PROGRESS_upd", payload);
 
       if (
