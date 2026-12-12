@@ -81,7 +81,7 @@ const FrmAddTaskType = () => {
         reset();
         navigate("/master/task-type");
       } else {
-        showAlert(response.errorMessage || `${response.errors[0].field} - ${response.errors[0].message}`, "error");
+        await showAlert(response.errorMessage || `${response.errors[0].field} - ${response.errors[0].message}`, "error");
       }
     } catch (err) {
       console.error(err);
