@@ -16,12 +16,14 @@ import { useLoader } from "../../../Context/LoaderContext";
 import { useEffect, useState } from "react";
 import { useConfirmation } from "../../../Context/ConfirmationContext";
 import SpeechToTextTextarea from "../../../Components/SpeechToTextarea/SpeechToTextarea";
+import { useAlert } from "../../../Context/AlertContext";
 
 const FrmAddTaskType = () => {
   const navigate = useNavigate();
   const { setLoading } = useLoader();
   const { confirmAction } = useConfirmation();
   const { user } = useAuth();
+  const { showAlert } = useAlert();
   const userId = user?.userId;
   const ulbId = user?.ulbId;
   const location = useLocation();
@@ -73,19 +75,19 @@ const FrmAddTaskType = () => {
       };
 
       const response = await apiClient.post("/AOPT_TASKTYPE_INSUPD", payload);
-
+      
       if (response.success && response.errorCode === 9999) {
-        toast.success(response.errorMessage);
+        await showAlert(response.errorMessage, "success");
         reset();
         navigate("/master/task-type");
       } else {
-        toast.error(response.errorMessage);
+        showAlert(response.errorMessage || `${response.errors[0].field} - ${response.errors[0].message}`, "error");
       }
     } catch (err) {
       console.error(err);
       isEdit
-        ? toast.error(err.message || "Failed to update task type")
-        : toast.error(err.message || "Failed to save task type");
+        ? await showAlert(err.message || "Failed to update task type", "error")
+        : await showAlert(err.message || "Failed to save task type", "error");
     } finally {
       setLoading(false);
     }
@@ -113,7 +115,7 @@ const FrmAddTaskType = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message || "Failed to fetch ULB Dropdown");
+      showAlert(error.message || "Failed to fetch ULB Dropdown", "error");
       setUlbOptions([]);
     } finally {
       setLoading(false);

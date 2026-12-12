@@ -10,6 +10,7 @@ import { ConfirmationProvider } from "./Context/ConfirmationContext.jsx";
 
 import Spinner from "./Components/Spinner.jsx";
 import { Toaster } from "sonner";
+import { AlertProvider } from "./Context/AlertContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -17,9 +18,16 @@ createRoot(document.getElementById("root")).render(
       <AuthProvider>
         <ConfirmationProvider>
           <Spinner />
-          <App />
+          <AlertProvider>
+            <App />
+          </AlertProvider>
+        </ConfirmationProvider>
+      </AuthProvider>
+    </LoaderProvider>
+  </StrictMode>
+);
 
-          <Toaster
+{/* <Toaster
             position="bottom-right"
             richColors
             duration={5000}
@@ -35,9 +43,5 @@ createRoot(document.getElementById("root")).render(
                 actionButton: "!bg-emerald-500 !text-white",
               },
             }}
-          />
-        </ConfirmationProvider>
-      </AuthProvider>
-    </LoaderProvider>
-  </StrictMode>
-);
+          /> 
+        */}
