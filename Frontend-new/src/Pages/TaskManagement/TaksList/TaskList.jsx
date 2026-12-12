@@ -11,6 +11,7 @@ import ViewTaskModal from "./ViewTaskModal";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const mapApiRow = (row) => ({
   id: row.TASK_ID || "",
@@ -64,6 +65,7 @@ const TaskList = () => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { setLoading } = useLoader();
+  const { showALert } = useAlert();
 
   const [tasks, setTasks] = useState([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -172,15 +174,15 @@ const TaskList = () => {
       const response = await apiClient.post("/AOPT_TASK_INSUPD", newTask);
 
       if (response.success && Number(response.errorCode) === 9999) {
-        toast.success(response.errorMessage || "Task Created Successfully");
+        showALert(response.errorMessage || "Task Created Successfully", "success");
         setCreateOpen(false);
 
         fetchTasks();
       } else {
-        toast.error(response.errorMessage || "Failed to create task");
+        showALert(response.errorMessage || "Failed to create task", "error");
       }
     } catch (err) {
-      toast.error(err?.message || "Failed to create task");
+      showALert(err?.message || "Failed to create task", "error");
     } finally {
       setLoading(false);
     }
