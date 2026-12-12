@@ -74,16 +74,16 @@ const StatusConfigFormModal = ({ open, editing, onClose, onSaved }) => {
       const ok = res?.success === true && code === 9999;
 
       if (ok) {
-        showAlert(
+        await showAlert(
           res?.errorMessage || (isEdit ? "Status updated" : "Status created"),
           "success"
         );
         onSaved?.();
       } else {
-        showAlert.error(res?.errorMessage || res?.message || "Operation failed");
+        await showAlert.error(res?.errorMessage || res?.message || "Operation failed");
       }
     } catch (err) {
-      showAlert(
+      await showAlert(
         err?.response?.data?.message || err?.message || "Request failed",
         "error"
       );
