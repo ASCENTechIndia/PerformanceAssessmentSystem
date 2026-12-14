@@ -2843,7 +2843,7 @@ textarea.input {
   min-width: 1100px;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .tar-table thead {
@@ -2852,13 +2852,13 @@ textarea.input {
 
 .tar-table th {
   padding: 14px 13px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
   letter-spacing: 0.3px;
   white-space: nowrap;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 2px solid var(--mut);
 }
 
 .tar-table td {

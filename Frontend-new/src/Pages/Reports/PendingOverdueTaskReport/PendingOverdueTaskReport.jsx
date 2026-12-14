@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { toast } from "sonner";
 import Layout from "../../../Components/Layout";
 import {
@@ -11,14 +11,14 @@ import {
     ClipboardList,
     Inbox,
 } from "lucide-react";
-
 import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
 import { useAuth } from "../../../Context/AuthContext";
-
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+// import * as XLSX from "xlsx";
+// import jsPDF from "jspdf";
+// import autoTable from "jspdf-autotable";
+import ExportExcelButton from "../../../Components/ExportButton/ExportExcelButton";
+import ExportPDFButton from "../../../Components/ExportButton/ExportPDFButton";
 
 const dummyPendingOverdueData = [
     {
@@ -312,13 +312,117 @@ const PendingOverdueTaskReport = () => {
     };
 
     // Excel export
-    const exportExcel = () => {
-        if (!records.length) {
-            toast.error("No records available to export");
-            return;
-        }
+    // const exportExcel = () => {
+    //     if (!records.length) {
+    //         toast.error("No records available to export");
+    //         return;
+    //     }
 
-        const excelData = records.map((item, index) => ({
+    //     const excelData = records.map((item, index) => ({
+    //         "Sr. No.": index + 1,
+    //         "Task ID": item.TASK_ID || "-",
+    //         "Task Title": item.TASK_TITLE || "-",
+    //         "Department": item.DEPT_NAME || "-",
+    //         "Assigned To": item.EMP_NAME || "-",
+    //         "Due Date": formatDate(item.DUEDATE),
+    //         "Days Pending":
+    //             Number(item.DAYS_OVERDUE) > 0
+    //                 ? item.DAYS_OVERDUE
+    //                 : item.DAYS_REMAINING ?? 0,
+    //         "Priority": item.PRIORITY || "-",
+    //     }));
+
+    //     const worksheet = XLSX.utils.json_to_sheet(excelData);
+    //     const workbook = XLSX.utils.book_new();
+
+    //     XLSX.utils.book_append_sheet(
+    //         workbook,
+    //         worksheet,
+    //         "Pending Overdue Tasks"
+    //     );
+
+    //     XLSX.writeFile(
+    //         workbook,
+    //         "Pending_Overdue_Task_Report.xlsx"
+    //     );
+    // };
+
+    // PDF export
+    // const exportPDF = () => {
+    //     if (!records.length) {
+    //         toast.error("No records available to export");
+    //         return;
+    //     }
+
+    //     const doc = new jsPDF("landscape");
+
+    //     doc.setFontSize(16);
+    //     doc.text("Pending & Overdue Task Report", 14, 15);
+
+    //     doc.setFontSize(9);
+    //     doc.text(
+    //         `Due Status: ${filters.dueStatus} | From: ${formatDate(filters.fromDueDate)} | To: ${formatDate(filters.toDueDate)}`,
+    //         14,
+    //         23
+    //     );
+
+    //     const body = records.map((item, index) => [
+    //         index + 1,
+    //         item.TASK_ID || "-",
+    //         item.TASK_TITLE || "-",
+    //         item.DEPT_NAME || "-",
+    //         item.EMP_NAME || "-",
+    //         formatDate(item.DUEDATE),
+    //         Number(item.DAYS_OVERDUE) > 0
+    //             ? item.DAYS_OVERDUE
+    //             : item.DAYS_REMAINING ?? 0,
+    //         item.PRIORITY || "-",
+    //     ]);
+
+    //     autoTable(doc, {
+    //         startY: 29,
+    //         head: [[
+    //             "Sr. No.",
+    //             "Task ID",
+    //             "Task Title",
+    //             "Department",
+    //             "Assigned To",
+    //             "Due Date",
+    //             "Days Pending",
+    //             "Priority",
+    //         ]],
+    //         body,
+    //         theme: "grid",
+    //         styles: {
+    //             fontSize: 8,
+    //             cellPadding: 2.5,
+    //             overflow: "linebreak",
+    //         },
+    //         headStyles: {
+    //             fillColor: [37, 99, 235],
+    //             textColor: 255,
+    //         },
+    //         columnStyles: {
+    //             0: { cellWidth: 15 },
+    //             1: { cellWidth: 20 },
+    //             2: { cellWidth: 55 },
+    //             3: { cellWidth: 35 },
+    //             4: { cellWidth: 35 },
+    //             5: { cellWidth: 25 },
+    //             6: { cellWidth: 25 },
+    //             7: { cellWidth: 25 },
+    //         },
+    //         margin: {
+    //             left: 10,
+    //             right: 10,
+    //         },
+    //     });
+
+    //     doc.save("Pending_Overdue_Task_Report.pdf");
+    // };
+
+    const excelData = useMemo(() => {
+        return records.map((item, index) => ({
             "Sr. No.": index + 1,
             "Task ID": item.TASK_ID || "-",
             "Task Title": item.TASK_TITLE || "-",
@@ -331,42 +435,21 @@ const PendingOverdueTaskReport = () => {
                     : item.DAYS_REMAINING ?? 0,
             "Priority": item.PRIORITY || "-",
         }));
+    }, [records]);
 
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
-        const workbook = XLSX.utils.book_new();
+    const pdfColumns = [
+        "Sr. No.",
+        "Task ID",
+        "Task Title",
+        "Department",
+        "Assigned To",
+        "Due Date",
+        "Days Pending",
+        "Priority",
+    ];
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            worksheet,
-            "Pending Overdue Tasks"
-        );
-
-        XLSX.writeFile(
-            workbook,
-            "Pending_Overdue_Task_Report.xlsx"
-        );
-    };
-
-    // PDF export
-    const exportPDF = () => {
-        if (!records.length) {
-            toast.error("No records available to export");
-            return;
-        }
-
-        const doc = new jsPDF("landscape");
-
-        doc.setFontSize(16);
-        doc.text("Pending & Overdue Task Report", 14, 15);
-
-        doc.setFontSize(9);
-        doc.text(
-            `Due Status: ${filters.dueStatus} | From: ${formatDate(filters.fromDueDate)} | To: ${formatDate(filters.toDueDate)}`,
-            14,
-            23
-        );
-
-        const body = records.map((item, index) => [
+    const pdfRows = useMemo(() => {
+        return records.map((item, index) => [
             index + 1,
             item.TASK_ID || "-",
             item.TASK_TITLE || "-",
@@ -378,48 +461,7 @@ const PendingOverdueTaskReport = () => {
                 : item.DAYS_REMAINING ?? 0,
             item.PRIORITY || "-",
         ]);
-
-        autoTable(doc, {
-            startY: 29,
-            head: [[
-                "Sr. No.",
-                "Task ID",
-                "Task Title",
-                "Department",
-                "Assigned To",
-                "Due Date",
-                "Days Pending",
-                "Priority",
-            ]],
-            body,
-            theme: "grid",
-            styles: {
-                fontSize: 8,
-                cellPadding: 2.5,
-                overflow: "linebreak",
-            },
-            headStyles: {
-                fillColor: [37, 99, 235],
-                textColor: 255,
-            },
-            columnStyles: {
-                0: { cellWidth: 15 },
-                1: { cellWidth: 20 },
-                2: { cellWidth: 55 },
-                3: { cellWidth: 35 },
-                4: { cellWidth: 35 },
-                5: { cellWidth: 25 },
-                6: { cellWidth: 25 },
-                7: { cellWidth: 25 },
-            },
-            margin: {
-                left: 10,
-                right: 10,
-            },
-        });
-
-        doc.save("Pending_Overdue_Task_Report.pdf");
-    };
+    }, [records]);
 
     return (
         <Layout
@@ -584,25 +626,28 @@ const PendingOverdueTaskReport = () => {
                             </div>
 
                             <div className="tar-export-actions">
-                                <button
-                                    type="button"
-                                    onClick={exportExcel}
+
+                                <ExportExcelButton
+                                    data={excelData}
+                                    fileName="Pending_Overdue_Task_Report.xlsx"
+                                    sheetName="Pending Overdue Tasks"
+                                    label="Export Excel"
                                     disabled={!records.length}
                                     className="tar-btn tar-btn-excel"
-                                >
-                                    <FileSpreadsheet size={17} />
-                                    Export Excel
-                                </button>
+                                />
 
-                                <button
-                                    type="button"
-                                    onClick={exportPDF}
+                                <ExportPDFButton
+                                    columns={pdfColumns}
+                                    rows={pdfRows}
+                                    fileName="Pending_Overdue_Task_Report.pdf"
+                                    title="Pending & Overdue Task Report"
+                                    subtitle={`Due Status: ${filters.dueStatus} | From: ${formatDate(filters.fromDueDate)} | To: ${formatDate(filters.toDueDate)}`}
                                     disabled={!records.length}
+                                    label="Export PDF"
                                     className="tar-btn tar-btn-pdf"
-                                >
-                                    <FileText size={17} />
-                                    Export PDF
-                                </button>
+                                    headColor={[37, 99, 235]}
+                                />
+
                             </div>
                         </div>
 
