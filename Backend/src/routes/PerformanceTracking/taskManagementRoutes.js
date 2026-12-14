@@ -22,6 +22,9 @@ const {
   getTaskAssignmentReport,
   getProgressMonitoringReport,
   getPendingTaskReport,
+  getTaskStats,
+  getTaskOverdueStats,
+  getMonthlyTaskStats,
 } = require("../../controllers/PerformanceTracking/taskManagementController");
 const {
   aoptTaskInsUpdSchema,
@@ -72,7 +75,8 @@ router.get("/getEmployeeListByUlb", getEmployeeListByUlb);
 router.get("/getTaskAssignmentReport", getTaskAssignmentReport);
 router.get("/getProgressMonitoringReport", getProgressMonitoringReport);
 router.get("/getPendingTaskReport", getPendingTaskReport);
-
-
+router.get("/getTaskStats", getTaskStats);
+router.get("/getTaskOverdueStats", getTaskOverdueStats);
+router.get("/getMonthlyTaskStats", getMonthlyTaskStats);
 
 module.exports = router;

@@ -129,7 +129,7 @@ p {
 }
 
 .pas-input {
-  @apply w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-[15px] text-slate-800 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-400/15;
+  @apply w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-[15px] text-slate-800 placeholder:text-slate-400 transition-colors duration-150 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-400/15;
 }
 
 .pas-error {
@@ -142,7 +142,7 @@ p {
 
 /* ============ Buttons ============ */
 .submit-btn {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-blue-500 to-sky-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] hover:from-blue-600 hover:to-sky-500 active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-blue-500 to-sky-400 hover:from-blue-600 hover:to-sky-500 active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .reset-btn {
@@ -3001,6 +3001,707 @@ textarea.input {
   font-size: 11px;
   font-weight: 700;
 }
+
+
+/* =========================================
+   MAIN DASHBOARD
+========================================= */
+
+.performance-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding-bottom: 20px;
+  color: #11134b;
+  font-family: inherit;
+}
+
+.performance-dashboard * {
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   HERO HEADER
+========================================= */
+
+.dashboard-hero {
+  min-height: 96px;
+  padding: 14px 18px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(105deg,
+      #54119b 0%,
+      #3922c9 40%,
+      #087bf0 75%,
+      #00b4e9 100%);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: white;
+}
+
+.dashboard-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dashboard-home-icon {
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-home-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.dashboard-welcome {
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.dashboard-heading h1 {
+  font-size: 23px;
+  font-weight: 750;
+  color: white;
+  margin: 0;
+}
+
+.dashboard-heading p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dashboard-hero-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+
+/* =========================================
+   DATE FILTER
+========================================= */
+
+.dashboard-date-filter {
+  background: white;
+  border-radius: 17px;
+  min-height: 51px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #11134b;
+}
+
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 145px;
+}
+
+.date-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-icon svg {
+  width: 23px;
+  height: 23px;
+  stroke: #21106e;
+}
+
+.date-field label {
+  display: block;
+  font-size: 10px;
+  color: #77739b;
+  margin-bottom: 2px;
+}
+
+.date-field input {
+  width: 140px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #11134b;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.date-divider {
+  height: 35px;
+  width: 1px;
+  background: #dedce9;
+}
+
+
+/* =========================================
+   TASK LIST BUTTON
+========================================= */
+
+.dashboard-task-button {
+  min-width: 158px;
+  height: 48px;
+  border: 2px solid #7134ec;
+  background: white;
+  color: #35118e;
+  border-radius: 30px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.dashboard-task-button span {
+  font-size: 19px;
+}
+
+.dashboard-task-button:hover {
+  background: #f1eaff;
+  transform: translateY(-2px);
+}
+
+
+/* =========================================
+   COMPLETION CARDS
+========================================= */
+
+.dashboard-completion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-completion-card {
+  min-height: 210px;
+  padding: 12px 20px !important;
+  border-radius: 18px;
+  border: 1px solid #efedfa;
+  box-shadow: 0 4px 12px rgba(58, 45, 150, 0.08);
+  background: white;
+}
+
+.dashboard-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-card-title h3 {
+  font-size: 16px;
+  font-weight: 750;
+  color: #21106e;
+  margin: 0;
+}
+
+.dashboard-title-indicator {
+  width: 5px;
+  height: 21px;
+  border-radius: 5px;
+  background: #7539ed;
+  flex-shrink: 0;
+}
+
+.dashboard-completion-content {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  min-height: 160px;
+  padding: 0 12px;
+}
+
+.dashboard-donut-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-completion-donut {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  flex-shrink: 0;
+}
+
+.dashboard-donut-center {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-donut-center strong {
+  font-size: 29px;
+  line-height: 1.2;
+  color: #11134b;
+  font-weight: 800;
+}
+
+.dashboard-donut-center span {
+  font-size: 13px;
+  color: #11134b;
+  margin-top: 2px;
+}
+
+.dashboard-completion-divider {
+  height: 145px;
+  background: #dedce9;
+}
+
+.dashboard-completion-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.dashboard-completion-item {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 35px;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.dashboard-legend-label {
+  font-size: 15px;
+  color: #11134b;
+  white-space: nowrap;
+}
+
+.dashboard-completion-item strong {
+  font-size: 21px;
+  color: #11134b;
+  font-weight: 800;
+  text-align: right;
+}
+
+
+/* =========================================
+   MAIN CHART GRID
+========================================= */
+
+.dashboard-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.05fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+
+/* =========================================
+   CHART CARD HEADERS
+========================================= */
+
+.dashboard-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.dashboard-month-legend,
+.dashboard-overdue-legend {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+.dashboard-month-legend span,
+.dashboard-overdue-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #11134b;
+  white-space: nowrap;
+}
+
+.dashboard-month-legend i,
+.dashboard-overdue-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.overdue-legend-red {
+  background: #e91456;
+}
+
+.overdue-legend-green {
+  background: #dff4e9;
+}
+
+
+/* =========================================
+   MONTHLY BAR CHART
+========================================= */
+
+.dashboard-monthly-card {
+  min-width: 0;
+  min-height: 265px;
+  padding: 15px 20px !important;
+  border-radius: 18px;
+  border: 1px solid #efedfa;
+  box-shadow: 0 4px 12px rgba(58, 45, 150, 0.08);
+  background: white;
+}
+
+.dashboard-monthly-chart {
+  width: 100%;
+  height: 205px;
+}
+
+.dashboard-month-tooltip {
+  background: #17164e;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  box-shadow: 0 8px 20px rgba(17, 26, 58, 0.2);
+  min-width: 175px;
+}
+
+.month-tooltip-title {
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.month-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 3px 0;
+}
+
+
+/* =========================================
+   OVERDUE ANALYSIS
+========================================= */
+
+.dashboard-overdue-card {
+  min-width: 0;
+  min-height: 265px;
+  padding: 15px 16px !important;
+  border-radius: 18px;
+  border: 1px solid #efedfa;
+  box-shadow: 0 4px 12px rgba(58, 45, 150, 0.08);
+  background: white;
+}
+
+.dashboard-overdue-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 190px;
+}
+
+.dashboard-overdue-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.dashboard-overdue-item h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #11134b;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dashboard-overdue-donut {
+  width: 126px;
+  height: 126px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.dashboard-overdue-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dashboard-overdue-center strong {
+  font-size: 26px;
+  line-height: 1.2;
+  color: #c91850;
+  font-weight: 800;
+}
+
+.dashboard-overdue-center span {
+  font-size: 12px;
+  color: #11134b;
+}
+
+.dashboard-overdue-divider {
+  width: 1px;
+  height: 125px;
+  background: #dedce9;
+}
+
+
+/* =========================================
+   TOOLTIP
+========================================= */
+
+.dashboard-chart-tooltip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #17164e;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(17, 26, 58, 0.2);
+}
+
+.tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .dashboard-hero {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-hero-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dashboard-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-completion-content {
+    gap: 14px;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .performance-dashboard {
+    gap: 14px;
+  }
+
+  .dashboard-hero {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .dashboard-home-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+  }
+
+  .dashboard-home-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 18px;
+  }
+
+  .dashboard-heading p {
+    font-size: 11px;
+  }
+
+  .dashboard-hero-right {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .dashboard-date-filter {
+    justify-content: space-between;
+    padding: 10px;
+  }
+
+  .date-field {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .date-field input {
+    width: 100%;
+    font-size: 11px;
+  }
+
+  .dashboard-task-button {
+    width: 100%;
+  }
+
+  .dashboard-completion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-completion-card {
+    min-height: 190px;
+  }
+
+  .dashboard-completion-content {
+    grid-template-columns: minmax(90px, 1fr) 1px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 0 0;
+  }
+
+  .dashboard-completion-donut {
+    width: 125px;
+    height: 125px;
+  }
+
+  .dashboard-completion-item {
+    grid-template-columns: 10px minmax(0, 1fr) 22px;
+    gap: 6px;
+  }
+
+  .dashboard-legend-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .dashboard-legend-label {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .dashboard-completion-item strong {
+    font-size: 15px;
+  }
+
+  .dashboard-chart-header {
+    align-items: flex-start;
+  }
+
+  .dashboard-month-legend,
+  .dashboard-overdue-legend {
+    gap: 9px;
+  }
+
+  .dashboard-month-legend span,
+  .dashboard-overdue-legend span {
+    font-size: 10px;
+  }
+
+  .dashboard-monthly-card,
+  .dashboard-overdue-card {
+    min-height: 250px;
+  }
+
+  .dashboard-monthly-chart {
+    height: 195px;
+  }
+
+  .dashboard-overdue-donut {
+    width: 105px;
+    height: 105px;
+  }
+
+}
+
+@media (max-width: 400px) {
+
+  .dashboard-completion-content {
+    gap: 6px;
+  }
+
+  .dashboard-completion-donut {
+    width: 105px;
+    height: 105px;
+  }
+
+  .dashboard-completion-item {
+    gap: 4px;
+  }
+
+  .dashboard-legend-label {
+    font-size: 10px;
+  }
+
+  .dashboard-overdue-content {
+    gap: 5px;
+  }
+
+  .dashboard-overdue-donut {
+    width: 90px;
+    height: 90px;
+  }
+
+  .dashboard-overdue-item h4 {
+    font-size: 10px;
+    white-space: normal;
+  }
+
+}
+
 
 
 /* ================================
