@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "../../../../apiClient";
+import { useAlert } from "../../../Context/AlertContext";
 
 const getInitials = (name) => {
   const parts = String(name || "")
@@ -69,7 +70,7 @@ const TreeNode = ({
   const inactive = node.isactive === "N";
   const isProgressExpanded = expandedProgress.has(node.task_id);
   const history = progressData[node.task_id] || [];
-  console.log("history data :", history)
+  // console.log("history data :", history)
 
   return (
     <li
@@ -463,6 +464,7 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
   const [tree, setTree] = useState([]);
   const [loading, setLoading] = useState(false);
   const [collapsed, setCollapsed] = useState(new Set());
+  const { showAlert } = useAlert();
 
   // New states for inline progress
   const [expandedProgress, setExpandedProgress] = useState(new Set());
@@ -486,7 +488,7 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
         if (cancelled) return;
         setTree(res.success && Array.isArray(res.data) ? res.data : []);
       } catch (err) {
-        if (!cancelled) toast.error("Failed to load task hierarchy");
+        if (!cancelled) showAlert("Failed to load task hierarchy", "error");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -520,14 +522,14 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
       );
 
 
-      console.log("resss :", res)
+      // console.log("resss :", res)
       if (res.success && res.data) {
         setProgressData((prev) => ({ ...prev, [id]: res.data }));
       } else {
         setProgressData((prev) => ({ ...prev, [id]: [] }));
       }
     } catch (err) {
-      toast.error("Failed to load progress history");
+      await showAlert("Failed to load progress history", "error");
     } finally {
       setProgressLoading((prev) => ({ ...prev, [id]: false }));
     }
