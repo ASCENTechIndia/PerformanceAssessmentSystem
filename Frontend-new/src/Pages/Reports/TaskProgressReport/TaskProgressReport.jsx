@@ -98,6 +98,7 @@ const TaskProgressReport = () => {
       }
     };
     fetchStatuses();
+    
   }, []);
 
   const handleChange = (e) => {
