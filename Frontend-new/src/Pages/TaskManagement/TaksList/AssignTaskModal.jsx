@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useAuth } from "../../../Context/AuthContext";
 import { useLoader } from "../../../Context/LoaderContext";
 import { useConfirmation } from "../../../Context/ConfirmationContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const PRIORITIES = ["Low", "Medium", "High", "Critical"];
 
@@ -69,6 +70,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { confirmAction } = useConfirmation();
+  const { showALert } = useAlert();
 
   const {
     register,
@@ -145,9 +147,10 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
     } catch (err) {
       setAssignedToOptions([]);
       console.error(err);
-      toast.error(
-        err.message || "Failed to fetch Assigned To employee dropdown",
-      );
+      // await showALert(
+      //   err.message || "Failed to fetch Assigned To employee dropdown",
+      //   "error"
+      // );
     } finally {
       setLoading(false);
     }
@@ -172,7 +175,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
     } catch (err) {
       setStatusOptions([]);
       console.error(err);
-      toast.error(err.message || "Failed to fetch Status dropdown options");
+      // toast.error(err.message || "Failed to fetch Status dropdown options");
     } finally {
       setLoading(false);
     }
@@ -217,15 +220,15 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
         payload,
       );
       if (response.success && response.errorCode === 9999) {
-        toast.success(response.errorMessage);
+        await showALert(response.errorMessage, "success");
         reset();
         onClose();
       } else {
-        toast.error(response.errorMessage);
+        await showALert(response.errorMessage, "error");
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message || "Failed to assign task");
+      await showALert(error.message || "Failed to assign task", "error");
     } finally {
       setLoading(false);
     }

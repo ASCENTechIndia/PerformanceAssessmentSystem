@@ -40,7 +40,7 @@ const getDurationStyle = (createdAt, expectedDuration, status) => {
 
   if (remainingDays < 0) {
     return {
-      backgroundColor: "#ff0000",
+      backgroundColor: "#b80f0f",
       color: "#ffffff",
       padding: 8,
       borderRadius: "20px"
@@ -49,8 +49,8 @@ const getDurationStyle = (createdAt, expectedDuration, status) => {
 
   if (remainingDays <= 2) {
     return {
-      backgroundColor: "#fee2e2",
-      color: "#b91c1c",
+      backgroundColor: "#f99191",
+      color: "#fff",
       padding: 8,
       borderRadius: "20px"
     };

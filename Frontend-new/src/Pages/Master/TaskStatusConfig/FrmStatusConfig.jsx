@@ -12,11 +12,13 @@ import {
 import Layout from "../../../Components/Layout";
 import StatusConfigFormModal from "./StatusConfigFormModal";
 import apiClient from "../../../../apiClient";
+import { useAlert } from "../../../Context/AlertContext";
 
 const FrmStatusConfig = () => {
   const [statuses, setStatuses] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const { showAlert } = useAlert();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -31,10 +33,11 @@ const FrmStatusConfig = () => {
         setStatuses([]);
       }
     } catch (err) {
-      toast.error(
+      await showAlert(
         err?.response?.data?.message ||
           err?.message ||
           "Failed to load statuses",
+          "error"
       );
       setStatuses([]);
     } finally {

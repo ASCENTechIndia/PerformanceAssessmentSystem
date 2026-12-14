@@ -7,6 +7,7 @@ import { useLoader } from "../../../Context/LoaderContext";
 import TaskHistoryModal from "./TaskHistoryModal";
 import TaskHierarchyModal from "./TaskHierarchyModal";
 import { useAuth } from "../../../Context/AuthContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const TaskStatus2 = () => {
   const { setLoading } = useLoader();
@@ -14,6 +15,7 @@ const TaskStatus2 = () => {
   const userId = user?.userId;
   const [tasks, setTasks] = useState([]);
   const [search, setSearch] = useState("");
+  const { showAlert } = useAlert();
 
   // State for the Progress History Modal and hierarchy modal
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -33,7 +35,7 @@ const TaskStatus2 = () => {
         }
       } catch (err) {
         console.error(err);
-        toast.error(err.message || "Failed to load assigned tasks");
+        await showAlert(err.message || "Failed to load assigned tasks", "error");
       } finally {
         setLoading(false);
       }

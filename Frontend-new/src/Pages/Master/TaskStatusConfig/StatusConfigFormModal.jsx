@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { X, CheckCircle2, AlertTriangle } from "lucide-react";
 import apiClient from "../../../../apiClient";
 import { useAuth } from "../../../Context/AuthContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const DEFAULTS = {
   IN_TASKSTATUS_CODE: "",
@@ -18,6 +19,7 @@ const DEFAULTS = {
 const StatusConfigFormModal = ({ open, editing, onClose, onSaved }) => {
   const { user } = useAuth();
   const userId = user?.userId || "SYSTEM";
+  const { showAlert } = useAlert();
 
   const {
     register,
@@ -72,16 +74,18 @@ const StatusConfigFormModal = ({ open, editing, onClose, onSaved }) => {
       const ok = res?.success === true && code === 9999;
 
       if (ok) {
-        toast.success(
+        await showAlert(
           res?.errorMessage || (isEdit ? "Status updated" : "Status created"),
+          "success"
         );
         onSaved?.();
       } else {
-        toast.error(res?.errorMessage || res?.message || "Operation failed");
+        await showAlert.error(res?.errorMessage || res?.message || "Operation failed");
       }
     } catch (err) {
-      toast.error(
+      await showAlert(
         err?.response?.data?.message || err?.message || "Request failed",
+        "error"
       );
     }
   };
