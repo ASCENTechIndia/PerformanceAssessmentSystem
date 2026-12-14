@@ -92,7 +92,7 @@ const TaskProgressReport = () => {
           (statusRes.value.data || []).map((s) => ({
             label: s.STATUSNAME,
             value: s.STATUSNAME,
-          })),
+          }))
         );
       } else {
         console.error("Status fetch failed:", statusRes.reason);
@@ -106,7 +106,7 @@ const TaskProgressReport = () => {
           (empRes.value.data || []).map((e) => ({
             label: e.EMPLOYEE_NAME,
             value: e.EMPID,
-          })),
+          }))
         );
       } else {
         console.error("Employee fetch failed:", empRes.reason);

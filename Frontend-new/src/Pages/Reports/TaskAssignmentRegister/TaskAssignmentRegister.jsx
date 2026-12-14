@@ -8,6 +8,7 @@ import { useAuth } from "../../../Context/AuthContext";
 
 import ExportExcelButton from "../../../Components/ExportButton/ExportExcelButton";
 import ExportPDFButton from "../../../Components/ExportButton/ExportPDFButton";
+import { useAlert } from "../../../Context/AlertContext";
 
 const pdfColumns = [
   "Sr. No.",
@@ -56,6 +57,7 @@ const TaskAssignmentRegister = () => {
   const { user } = useAuth();
   const ulbId = user?.ulbId;
   const { setLoading } = useLoader();
+  const { showAlert } = useAlert();
 
   const [statuses, setStatuses] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -129,23 +131,21 @@ const TaskAssignmentRegister = () => {
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  // 🔴 Real API call
   const handleSearch = async (e) => {
     e.preventDefault();
 
-    // Mandatory validation: fromDate, toDate, ulbId
     if (!filters.fromDate || !filters.toDate) {
-      toast.error("Please select both From and To dates");
+      showAlert("Please select both From and To dates", "warning");
       return;
     }
 
     if (filters.fromDate > filters.toDate) {
-      toast.error("From Date cannot be greater than To Date");
+      showAlert("From Date cannot be greater than To Date", "warning");
       return;
     }
 
     if (!ulbId) {
-      toast.error("ULB ID is missing, please login again");
+      showAlert("ULB ID is missing, please login again", "warning");
       return;
     }
 
@@ -154,7 +154,6 @@ const TaskAssignmentRegister = () => {
       setSearched(true);
       setRecords([]);
 
-      // Build query params — empId and statusid are optional
       const params = new URLSearchParams({
         ulbId: String(ulbId),
         fromDate: formatDateToAPI(filters.fromDate),
@@ -171,14 +170,17 @@ const TaskAssignmentRegister = () => {
       if (response.success && Array.isArray(response.data)) {
         setRecords(response.data);
         if (response.data.length === 0) {
-          toast.info("No records found for the selected filters");
+          showAlert("No records found for the selected filters", "warning");
         }
       } else {
-        toast.error(response.message || "Failed to fetch records");
+        showAlert(response.message || "Failed to fetch records", "warning");
       }
     } catch (error) {
       console.error("Report fetch error:", error);
-      toast.error("Something went wrong while fetching records");
+      showAlert(
+        error.message || "Something went wrong while fetching records",
+        "warning",
+      );
     } finally {
       setLoading(false);
     }
@@ -198,7 +200,6 @@ const TaskAssignmentRegister = () => {
     return parsedDate.toLocaleDateString("en-IN");
   };
 
-  // 🔴 Field mappings updated to match API response
   const excelData = records.map((item, index) => ({
     "Sr. No.": index + 1,
     "Task ID": item.TASK_ID || "-",
