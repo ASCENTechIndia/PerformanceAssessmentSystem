@@ -149,15 +149,13 @@ const PendingOverdueTaskReport = () => {
 
     const [departments, setDepartments] = useState([]);
     const [employees, setEmployees] = useState([]);
-    const [records, setRecords] = useState([]);
+    const [records, setRecords] = useState(dummyPendingOverdueData);
 
     const [filters, setFilters] = useState({
-        deptId: "",
-        empId: "",
-        dueStatus: "ALL",
-        priority: "",
         fromDueDate: "",
         toDueDate: "",
+        empId: "",
+        dueStatus: "ALL",
     });
 
     const [searched, setSearched] = useState(false);
@@ -240,6 +238,7 @@ const PendingOverdueTaskReport = () => {
     // Search pending and overdue tasks
     const handleSearch = async (e) => {
         e.preventDefault();
+        setSearched(true);
 
         // if (!filters.deptId) {
         //     toast.error("Please select a department");
@@ -323,14 +322,14 @@ const PendingOverdueTaskReport = () => {
             "Sr. No.": index + 1,
             "Task ID": item.TASK_ID || "-",
             "Task Title": item.TASK_TITLE || "-",
-            "Assigned To": item.EMP_NAME || "-",
             "Department": item.DEPT_NAME || "-",
-            "Assigned Date": formatDate(item.ASSIGNEDDATE),
+            "Assigned To": item.EMP_NAME || "-",
             "Due Date": formatDate(item.DUEDATE),
+            "Days Pending":
+                Number(item.DAYS_OVERDUE) > 0
+                    ? item.DAYS_OVERDUE
+                    : item.DAYS_REMAINING ?? 0,
             "Priority": item.PRIORITY || "-",
-            "Status": item.STATUSNAME || "-",
-            "Days Remaining": item.DAYS_REMAINING ?? "-",
-            "Days Overdue": item.DAYS_OVERDUE ?? "-",
         }));
 
         const worksheet = XLSX.utils.json_to_sheet(excelData);
@@ -371,14 +370,13 @@ const PendingOverdueTaskReport = () => {
             index + 1,
             item.TASK_ID || "-",
             item.TASK_TITLE || "-",
-            item.EMP_NAME || "-",
             item.DEPT_NAME || "-",
-            formatDate(item.ASSIGNEDDATE),
+            item.EMP_NAME || "-",
             formatDate(item.DUEDATE),
+            Number(item.DAYS_OVERDUE) > 0
+                ? item.DAYS_OVERDUE
+                : item.DAYS_REMAINING ?? 0,
             item.PRIORITY || "-",
-            item.STATUSNAME || "-",
-            item.DAYS_REMAINING ?? "-",
-            item.DAYS_OVERDUE ?? "-",
         ]);
 
         autoTable(doc, {
@@ -387,25 +385,32 @@ const PendingOverdueTaskReport = () => {
                 "Sr. No.",
                 "Task ID",
                 "Task Title",
-                "Assigned To",
                 "Department",
-                "Assigned Date",
+                "Assigned To",
                 "Due Date",
+                "Days Pending",
                 "Priority",
-                "Status",
-                "Days Remaining",
-                "Days Overdue",
             ]],
             body,
             theme: "grid",
             styles: {
-                fontSize: 7,
+                fontSize: 8,
                 cellPadding: 2.5,
                 overflow: "linebreak",
             },
             headStyles: {
                 fillColor: [37, 99, 235],
                 textColor: 255,
+            },
+            columnStyles: {
+                0: { cellWidth: 15 },
+                1: { cellWidth: 20 },
+                2: { cellWidth: 55 },
+                3: { cellWidth: 35 },
+                4: { cellWidth: 35 },
+                5: { cellWidth: 25 },
+                6: { cellWidth: 25 },
+                7: { cellWidth: 25 },
             },
             margin: {
                 left: 10,
@@ -461,38 +466,44 @@ const PendingOverdueTaskReport = () => {
 
                         <div>
                             <h3>Search Pending & Overdue Tasks</h3>
-                            <p>Filter tasks using department, employee, due status and priority.</p>
+                            <p>Filter tasks using date range, employee and status.</p>
                         </div>
                     </div>
 
                     <form onSubmit={handleSearch}>
                         <div className="tar-filter-grid">
 
+                            {/* From Date */}
                             <div className="tar-field">
-                                <label htmlFor="deptId">
-                                    Department <span>*</span>
-                                </label>
+                                <label htmlFor="fromDueDate">From Date</label>
 
-                                <select
-                                    id="deptId"
-                                    name="deptId"
-                                    value={filters.deptId}
+                                <input
+                                    type="date"
+                                    id="fromDueDate"
+                                    name="fromDueDate"
+                                    value={filters.fromDueDate}
                                     onChange={handleChange}
+                                    max={filters.toDueDate || undefined}
                                     className="tar-input"
-                                >
-                                    <option value="">Select Department</option>
-
-                                    {departments.map((dept) => (
-                                        <option
-                                            key={dept.DEPTID}
-                                            value={dept.DEPTID}
-                                        >
-                                            {dept.DEPTNAME}
-                                        </option>
-                                    ))}
-                                </select>
+                                />
                             </div>
 
+                            {/* To Date */}
+                            <div className="tar-field">
+                                <label htmlFor="toDueDate">To Date</label>
+
+                                <input
+                                    type="date"
+                                    id="toDueDate"
+                                    name="toDueDate"
+                                    value={filters.toDueDate}
+                                    onChange={handleChange}
+                                    min={filters.fromDueDate || undefined}
+                                    className="tar-input"
+                                />
+                            </div>
+
+                            {/* Employee */}
                             <div className="tar-field">
                                 <label htmlFor="empId">Employee</label>
 
@@ -502,7 +513,6 @@ const PendingOverdueTaskReport = () => {
                                     value={filters.empId}
                                     onChange={handleChange}
                                     className="tar-input"
-                                    disabled={!filters.deptId}
                                 >
                                     <option value="">All Employees</option>
 
@@ -517,10 +527,9 @@ const PendingOverdueTaskReport = () => {
                                 </select>
                             </div>
 
+                            {/* Status */}
                             <div className="tar-field">
-                                <label htmlFor="dueStatus">
-                                    Due Status <span>*</span>
-                                </label>
+                                <label htmlFor="dueStatus">Status</label>
 
                                 <select
                                     id="dueStatus"
@@ -533,52 +542,6 @@ const PendingOverdueTaskReport = () => {
                                     <option value="PENDING">Pending</option>
                                     <option value="OVERDUE">Overdue</option>
                                 </select>
-                            </div>
-
-                            <div className="tar-field">
-                                <label htmlFor="priority">Priority</label>
-
-                                <select
-                                    id="priority"
-                                    name="priority"
-                                    value={filters.priority}
-                                    onChange={handleChange}
-                                    className="tar-input"
-                                >
-                                    <option value="">All Priorities</option>
-                                    <option value="CRITICAL">Critical</option>
-                                    <option value="HIGH">High</option>
-                                    <option value="MEDIUM">Medium</option>
-                                    <option value="LOW">Low</option>
-                                </select>
-                            </div>
-
-                            <div className="tar-field">
-                                <label htmlFor="fromDueDate">From Due Date</label>
-
-                                <input
-                                    type="date"
-                                    id="fromDueDate"
-                                    name="fromDueDate"
-                                    value={filters.fromDueDate}
-                                    onChange={handleChange}
-                                    max={filters.toDueDate || undefined}
-                                    className="tar-input"
-                                />
-                            </div>
-
-                            <div className="tar-field">
-                                <label htmlFor="toDueDate">To Due Date</label>
-
-                                <input
-                                    type="date"
-                                    id="toDueDate"
-                                    name="toDueDate"
-                                    value={filters.toDueDate}
-                                    onChange={handleChange}
-                                    min={filters.fromDueDate || undefined}
-                                    className="tar-input"
-                                />
                             </div>
 
                         </div>
@@ -657,21 +620,18 @@ const PendingOverdueTaskReport = () => {
                                         <th>Sr. No.</th>
                                         <th>Task ID</th>
                                         <th>Task Title</th>
-                                        <th>Assigned To</th>
                                         <th>Department</th>
-                                        <th>Assigned Date</th>
+                                        <th>Assigned To</th>
                                         <th>Due Date</th>
+                                        <th>Days Pending</th>
                                         <th>Priority</th>
-                                        <th>Status</th>
-                                        <th>Days Remaining</th>
-                                        <th>Days Overdue</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
                                     {records.length > 0 ? (
                                         records.map((item, index) => (
-                                            <tr key={item.TASKASSIGNMENT_ID || index}>
+                                            <tr key={item.TASK_ID || index}>
                                                 <td>{index + 1}</td>
 
                                                 <td>
@@ -684,41 +644,34 @@ const PendingOverdueTaskReport = () => {
                                                     {item.TASK_TITLE || "-"}
                                                 </td>
 
-                                                <td>{item.EMP_NAME || "-"}</td>
                                                 <td>{item.DEPT_NAME || "-"}</td>
-                                                <td>{formatDate(item.ASSIGNEDDATE)}</td>
+
+                                                <td>{item.EMP_NAME || "-"}</td>
+
                                                 <td>{formatDate(item.DUEDATE)}</td>
+
+                                                <td>
+                                                    <span className={
+                                                        Number(item.DAYS_OVERDUE) > 0
+                                                            ? "tar-overdue"
+                                                            : "tar-pending"
+                                                    }>
+                                                        {Number(item.DAYS_OVERDUE) > 0
+                                                            ? item.DAYS_OVERDUE
+                                                            : item.DAYS_REMAINING ?? 0}
+                                                    </span>
+                                                </td>
 
                                                 <td>
                                                     <span className={`tar-priority ${(item.PRIORITY || "").toLowerCase()}`}>
                                                         {item.PRIORITY || "-"}
                                                     </span>
                                                 </td>
-
-                                                <td>
-                                                    <span className="tar-status">
-                                                        {item.STATUSNAME || "-"}
-                                                    </span>
-                                                </td>
-
-                                                <td>
-                                                    {item.DAYS_REMAINING ?? "-"}
-                                                </td>
-
-                                                <td>
-                                                    <span className={
-                                                        Number(item.DAYS_OVERDUE) > 0
-                                                            ? "tar-overdue"
-                                                            : ""
-                                                    }>
-                                                        {item.DAYS_OVERDUE ?? "-"}
-                                                    </span>
-                                                </td>
                                             </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="11" className="tar-empty">
+                                            <td colSpan="8" className="tar-empty">
                                                 <div className="tar-empty-content">
                                                     <Inbox size={35} />
                                                     <strong>No Records Found</strong>
