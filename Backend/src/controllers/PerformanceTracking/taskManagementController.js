@@ -920,6 +920,112 @@ async function getHierarchyViewData(req, res) {
   }
 }
 
+async function getEmployeeListByUlb(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { ulbId } = req.query;
+    if (!ulbId) {
+      return res.json({ success: false, errorMessage: "ULbId is required" });
+    }
+
+    if (!ulbId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "ULB ID is required" });
+    }
+
+    const query = `
+      SELECT empid, employee_name 
+      FROM view_employee_list 
+      WHERE ulbid = :ulbId
+    `;
+
+    const bind = {
+      ulbId: Number(ulbId),
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getEmployeeListByUlb error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getTaskAssignmentReport(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, empId, ulbId, statusid } = req.query;
+
+    if (!fromDate || !toDate || !ulbId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and ulbId are required",
+      });
+    }
+
+    let query = `
+      select * from  view_Task_Assignment_Register 
+      where trunc(insdt) between :fromDate and  :toDate
+      and ulbid = :ulbId
+    `;
+
+    let bind = {
+      fromDate: fromDate,
+      toDate: toDate,
+      ulbId: Number(ulbId),
+    };
+
+    if (empId) {
+      query += ` and assignedby_empid=:empId `;
+      bind.empId = empId;
+    }
+
+    if (statusid) {
+      query += ` and statusid = :statusid `;
+      bind.statusid = statusid;
+    }
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getTaskAssignmentReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
 module.exports = {
   getParentTaskDropdown,
   getTaskTypeDropdown,
@@ -939,4 +1045,6 @@ module.exports = {
   getTaskAssignList,
   getHierarchyViewData,
   getAssignImage,
+  getEmployeeListByUlb,
+  getTaskAssignmentReport,
 };

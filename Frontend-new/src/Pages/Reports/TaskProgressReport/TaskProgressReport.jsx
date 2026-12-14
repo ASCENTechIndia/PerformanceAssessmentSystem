@@ -5,8 +5,6 @@ import {
   Activity,
   Search,
   RotateCcw,
-  FileSpreadsheet,
-  FileText,
   ClipboardList,
   Inbox,
 } from "lucide-react";
@@ -15,9 +13,6 @@ import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
 import { useAuth } from "../../../Context/AuthContext";
 
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import ExportExcelButton from "../../../Components/ExportButton/ExportExcelButton";
 import ExportPDFButton from "../../../Components/ExportButton/ExportPDFButton";
 
@@ -48,12 +43,6 @@ const dummyTaskProgressData = [
   },
 ];
 
-const dummyEmployees = [
-  { EMP_ID: "e1", EMP_NAME: "Ravi Sharma" },
-  { EMP_ID: "e2", EMP_NAME: "Priya Menon" },
-  { EMP_ID: "e3", EMP_NAME: "Amit Patel" },
-];
-
 const pdfColumns = [
   "Sr. No.",
   "Task ID",
@@ -66,9 +55,11 @@ const pdfColumns = [
 
 const TaskProgressReport = () => {
   const { user } = useAuth();
+  const ulbId = user?.ulbId;
   const { setLoading } = useLoader();
 
   const [statuses, setStatuses] = useState([]);
+  const [employees, setEmployees] = useState([]); // 🔴 NEW
   const [records, setRecords] = useState([]);
   const [searched, setSearched] = useState(false);
 
@@ -79,26 +70,58 @@ const TaskProgressReport = () => {
     status: "",
   });
 
-  // Fetch Status Dropdown
-  useEffect(() => {
-    const fetchStatuses = async () => {
-      try {
-        const response = await apiClient.get("/getStatusDropdown");
-        if (response.success && Array.isArray(response.data)) {
-          setStatuses(
-            response.data.map((s) => ({
-              label: s.STATUSNAME,
-              value: s.STATUSNAME,
-            })),
-          );
-        }
-      } catch (error) {
-        console.error(error);
+  // 🔴 RENAMED + FIXED: Fetch both dropdowns in parallel
+  const fetchDropdowns = async () => {
+    if (!ulbId) {
+      toast.error("UlbId is missing, please login again");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const results = await Promise.allSettled([
+        apiClient.get("/getStatusDropdown"),
+        apiClient.get(`/getEmployeeListByUlb?ulbId=${ulbId}`),
+      ]);
+
+      // ✅ Statuses
+      const statusRes = results[0];
+      if (statusRes.status === "fulfilled" && statusRes.value?.success) {
+        setStatuses(
+          (statusRes.value.data || []).map((s) => ({
+            label: s.STATUSNAME,
+            value: s.STATUSNAME,
+          })),
+        );
+      } else {
+        console.error("Status fetch failed:", statusRes.reason);
         toast.error("Failed to load statuses");
       }
-    };
-    fetchStatuses();
-    
+
+      // ✅ Employees
+      const empRes = results[1];
+      if (empRes.status === "fulfilled" && empRes.value?.success) {
+        setEmployees(
+          (empRes.value.data || []).map((e) => ({
+            label: e.EMPLOYEE_NAME,
+            value: e.EMPID,
+          })),
+        );
+      } else {
+        console.error("Employee fetch failed:", empRes.reason);
+        toast.error("Failed to load employees");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to load dropdowns");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDropdowns();
   }, []);
 
   const handleChange = (e) => {
@@ -117,7 +140,7 @@ const TaskProgressReport = () => {
     setLoading(true);
     setSearched(true);
 
-    // Simulate API Response
+    // Simulate API Response — replace with real API later
     setTimeout(() => {
       setRecords(dummyTaskProgressData);
       setLoading(false);
@@ -237,9 +260,9 @@ const TaskProgressReport = () => {
                   className="tar-input"
                 >
                   <option value="">All Employees</option>
-                  {dummyEmployees.map((emp) => (
-                    <option key={emp.EMP_ID} value={emp.EMP_ID}>
-                      {emp.EMP_NAME}
+                  {employees.map((emp) => (
+                    <option key={emp.value} value={emp.value}>
+                      {emp.label}
                     </option>
                   ))}
                 </select>
