@@ -56,7 +56,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
   const [attachment, setAttachment] = useState(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [fileUrl, setFileUrl] = useState("");
-  const { showALert } = useAlert();
+  const { showAlert } = useAlert();
 
   // Fetch attachment details when modal opens
   useEffect(() => {
@@ -75,7 +75,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
           setAttachment(res.data[0]);
         }
       } catch (err) {
-        await showALert("Failed to load attachment", "error");
+        await showAlert("Failed to load attachment", "error");
       } finally {
         setLoadingFile(false);
       }
