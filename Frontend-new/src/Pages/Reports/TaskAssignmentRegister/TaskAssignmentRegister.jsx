@@ -8,42 +8,7 @@ import { useAuth } from "../../../Context/AuthContext";
 
 import ExportExcelButton from "../../../Components/ExportButton/ExportExcelButton";
 import ExportPDFButton from "../../../Components/ExportButton/ExportPDFButton";
-
-const dummyRecords = [
-  {
-    TASK_ID: "TSK-001",
-    TASK_TITLE: "Water Pipeline Inspection",
-    DEPT_NAME: "Water Supply",
-    ASSIGNED_BY: "Rajesh Kulkarni",
-    ASSIGNED_TO: "Ravi Sharma",
-    PRIORITY: "High",
-    ASSIGNED_DATE: "2026-12-01",
-    DUE_DATE: "2026-12-10",
-    STATUS: "In Progress",
-  },
-  {
-    TASK_ID: "TSK-002",
-    TASK_TITLE: "Road Maintenance Survey",
-    DEPT_NAME: "Public Works",
-    ASSIGNED_BY: "Sneha Iyer",
-    ASSIGNED_TO: "Priya Menon",
-    PRIORITY: "Medium",
-    ASSIGNED_DATE: "2026-12-02",
-    DUE_DATE: "2026-12-12",
-    STATUS: "Assigned",
-  },
-  {
-    TASK_ID: "TSK-003",
-    TASK_TITLE: "Property Tax Data Verification",
-    DEPT_NAME: "Accounts",
-    ASSIGNED_BY: "Rajesh Kulkarni",
-    ASSIGNED_TO: "Amit Patel",
-    PRIORITY: "Critical",
-    ASSIGNED_DATE: "2026-12-03",
-    DUE_DATE: "2026-12-08",
-    STATUS: "Completed",
-  },
-];
+import { useAlert } from "../../../Context/AlertContext";
 
 const pdfColumns = [
   "Sr. No.",
@@ -58,24 +23,56 @@ const pdfColumns = [
   "Status",
 ];
 
+// Returns today's date as YYYY-MM-DD (for HTML date input)
+const getTodayDate = () => {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth() + 1).padStart(2, "0");
+  const d = String(today.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+// Converts YYYY-MM-DD → D-MMM-YYYY (format expected by API, e.g. 1-Dec-2026)
+const formatDateToAPI = (dateStr) => {
+  if (!dateStr) return "";
+  const [year, month, day] = dateStr.split("-");
+  const monthMap = {
+    "01": "Jan",
+    "02": "Feb",
+    "03": "Mar",
+    "04": "Apr",
+    "05": "May",
+    "06": "Jun",
+    "07": "Jul",
+    "08": "Aug",
+    "09": "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
+  };
+  return `${Number(day)}-${monthMap[month]}-${year}`;
+};
+
 const TaskAssignmentRegister = () => {
   const { user } = useAuth();
   const ulbId = user?.ulbId;
   const { setLoading } = useLoader();
+  const { showAlert } = useAlert();
 
   const [statuses, setStatuses] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [records, setRecords] = useState([]);
   const [searched, setSearched] = useState(false);
 
+  // Default to today's date for both fields
   const [filters, setFilters] = useState({
-    fromDate: "",
-    toDate: "",
+    fromDate: getTodayDate(),
+    toDate: getTodayDate(),
     empId: "",
     status: "",
   });
 
-  // 🔴 RENAMED + FIXED: Fetch both dropdowns in parallel
+  // Fetch both dropdowns in parallel
   const fetchDropdowns = async () => {
     if (!ulbId) {
       toast.error("UlbId is missing, please login again");
@@ -127,33 +124,71 @@ const TaskAssignmentRegister = () => {
 
   useEffect(() => {
     fetchDropdowns();
-  }, []);
+  }, [ulbId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
 
-    // if (!filters.fromDate || !filters.toDate) {
-    //   toast.error("Please select both dates");
-    //   return;
-    // }
+    if (!filters.fromDate || !filters.toDate) {
+      showAlert("Please select both From and To dates", "warning");
+      return;
+    }
 
-    setLoading(true);
-    setSearched(true);
+    if (filters.fromDate > filters.toDate) {
+      showAlert("From Date cannot be greater than To Date", "warning");
+      return;
+    }
 
-    // Simulate API Response — replace with real API later
-    setTimeout(() => {
-      setRecords(dummyRecords);
+    if (!ulbId) {
+      showAlert("ULB ID is missing, please login again", "warning");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setSearched(true);
+      setRecords([]);
+
+      const params = new URLSearchParams({
+        ulbId: String(ulbId),
+        fromDate: formatDateToAPI(filters.fromDate),
+        toDate: formatDateToAPI(filters.toDate),
+      });
+
+      if (filters.empId) params.append("empId", filters.empId);
+      if (filters.status) params.append("statusid", filters.status);
+
+      const response = await apiClient.get(
+        `/getTaskAssignmentReport?${params.toString()}`,
+      );
+
+      if (response.success && Array.isArray(response.data)) {
+        setRecords(response.data);
+        if (response.data.length === 0) {
+          showAlert("No records found for the selected filters", "warning");
+        }
+      } else {
+        showAlert(response.message || "Failed to fetch records", "warning");
+      }
+    } catch (error) {
+      console.error("Report fetch error:", error);
+      showAlert(
+        error.message || "Something went wrong while fetching records",
+        "warning",
+      );
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   const handleReset = () => {
-    setFilters({ fromDate: "", toDate: "", empId: "", status: "" });
+    const today = getTodayDate();
+    setFilters({ fromDate: today, toDate: today, empId: "", status: "" });
     setRecords([]);
     setSearched(false);
   };
@@ -173,9 +208,9 @@ const TaskAssignmentRegister = () => {
     "Assigned By": item.ASSIGNED_BY || "-",
     "Assigned To": item.ASSIGNED_TO || "-",
     Priority: item.PRIORITY || "-",
-    "Assigned Date": formatDate(item.ASSIGNED_DATE),
-    "Due Date": formatDate(item.DUE_DATE),
-    Status: item.STATUS || "-",
+    "Assigned Date": formatDate(item.INSDT),
+    "Due Date": formatDate(item.DUEDATE),
+    Status: item.STATUSNAME || "-",
   }));
 
   const pdfRows = records.map((item, index) => [
@@ -186,9 +221,9 @@ const TaskAssignmentRegister = () => {
     item.ASSIGNED_BY || "-",
     item.ASSIGNED_TO || "-",
     item.PRIORITY || "-",
-    formatDate(item.ASSIGNED_DATE),
-    formatDate(item.DUE_DATE),
-    item.STATUS || "-",
+    formatDate(item.INSDT),
+    formatDate(item.DUEDATE),
+    item.STATUSNAME || "-",
   ]);
 
   return (
@@ -319,7 +354,6 @@ const TaskAssignmentRegister = () => {
                 </div>
               </div>
               <div className="tar-export-actions">
-                {/* 🔴 FIXED: fileName was copy-pasted from Progress report */}
                 <ExportExcelButton
                   data={excelData}
                   fileName="Task_Assignment_Register.xlsx"
@@ -364,26 +398,32 @@ const TaskAssignmentRegister = () => {
                 <tbody>
                   {records.length > 0 ? (
                     records.map((item, index) => (
-                      <tr key={index}>
+                      <tr key={item.ASSIGNMENT_ID || index}>
                         <td>{index + 1}</td>
                         <td>
-                          <span className="tar-task-id">{item.TASK_ID}</span>
-                        </td>
-                        <td className="tar-task-title">{item.TASK_TITLE}</td>
-                        <td>{item.DEPT_NAME}</td>
-                        <td>{item.ASSIGNED_BY}</td>
-                        <td>{item.ASSIGNED_TO}</td>
-                        <td>
-                          <span
-                            className={`tar-priority ${item.PRIORITY?.toLowerCase()}`}
-                          >
-                            {item.PRIORITY}
+                          <span className="tar-task-id">
+                            {item.TASK_ID || "-"}
                           </span>
                         </td>
-                        <td>{formatDate(item.ASSIGNED_DATE)}</td>
-                        <td>{formatDate(item.DUE_DATE)}</td>
+                        <td className="tar-task-title">
+                          {item.TASK_TITLE || "-"}
+                        </td>
+                        <td>{item.DEPT_NAME || "-"}</td>
+                        <td>{item.ASSIGNED_BY || "-"}</td>
+                        <td>{item.ASSIGNED_TO || "-"}</td>
                         <td>
-                          <span className="tar-status">{item.STATUS}</span>
+                          <span
+                            className={`tar-priority ${item.PRIORITY?.toLowerCase() || ""}`}
+                          >
+                            {item.PRIORITY || "-"}
+                          </span>
+                        </td>
+                        <td>{formatDate(item.INSDT)}</td>
+                        <td>{formatDate(item.DUEDATE)}</td>
+                        <td>
+                          <span className="tar-status">
+                            {item.STATUSNAME || "-"}
+                          </span>
                         </td>
                       </tr>
                     ))
