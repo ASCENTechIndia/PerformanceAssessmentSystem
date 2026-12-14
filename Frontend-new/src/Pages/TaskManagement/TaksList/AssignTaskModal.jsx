@@ -70,7 +70,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { confirmAction } = useConfirmation();
-  const { showALert } = useAlert();
+  const { showAlert } = useAlert();
 
   const {
     register,
@@ -147,7 +147,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
     } catch (err) {
       setAssignedToOptions([]);
       console.error(err);
-      // await showALert(
+      // await showAlert(
       //   err.message || "Failed to fetch Assigned To employee dropdown",
       //   "error"
       // );
@@ -220,15 +220,15 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
         payload,
       );
       if (response.success && response.errorCode === 9999) {
-        await showALert(response.errorMessage, "success");
+        await showAlert(response.errorMessage, "success");
         reset();
         onClose();
       } else {
-        await showALert(response.errorMessage, "error");
+        await showAlert(response.errorMessage, "error");
       }
     } catch (error) {
       console.error(error);
-      await showALert(error.message || "Failed to assign task", "error");
+      await showAlert(error.message || "Failed to assign task", "error");
     } finally {
       setLoading(false);
     }

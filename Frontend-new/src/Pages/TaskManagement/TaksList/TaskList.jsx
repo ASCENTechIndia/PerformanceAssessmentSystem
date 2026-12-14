@@ -65,7 +65,7 @@ const TaskList = () => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { setLoading } = useLoader();
-  const { showALert } = useAlert();
+  const { showAlert } = useAlert();
 
   const [tasks, setTasks] = useState([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -92,7 +92,7 @@ const TaskList = () => {
         setTasks([]);
       }
     } catch (err) {
-      await showALert(err?.message || "Failed to load tasks", "error");
+      await showAlert(err?.message || "Failed to load tasks", "error");
     } finally {
       setLoading(false);
     }
@@ -174,15 +174,15 @@ const TaskList = () => {
       const response = await apiClient.post("/AOPT_TASK_INSUPD", newTask);
 
       if (response.success && Number(response.errorCode) === 9999) {
-        showALert(response.errorMessage || "Task Created Successfully", "success");
+        showAlert(response.errorMessage || "Task Created Successfully", "success");
         setCreateOpen(false);
 
         fetchTasks();
       } else {
-        showALert(response.errorMessage || "Failed to create task", "error");
+        showAlert(response.errorMessage || "Failed to create task", "error");
       }
     } catch (err) {
-      showALert(err?.message || "Failed to create task", "error");
+      showAlert(err?.message || "Failed to create task", "error");
     } finally {
       setLoading(false);
     }
