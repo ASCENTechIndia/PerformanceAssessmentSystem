@@ -126,7 +126,7 @@ const TaskProgressReport = () => {
 
   useEffect(() => {
     fetchDropdowns();
-  }, []);
+  }, [ulbId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

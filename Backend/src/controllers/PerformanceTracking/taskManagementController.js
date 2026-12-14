@@ -1084,6 +1084,64 @@ async function getProgressMonitoringReport(req, res) {
   }
 }
 
+async function getPendingTaskReport(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, ulbId, empId, statusid } = req.query;
+
+    if (!fromDate || !toDate || !ulbId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and ulbId are required",
+      });
+    }
+
+    let query = `
+      SELECT * FROM view_Management_Monitoring
+      WHERE TRUNC(insdt) BETWEEN :fromDate AND :toDate
+      AND ulbid = :ulbId
+    `;
+
+    const bind = {
+      fromDate: fromDate,
+      toDate: toDate,
+      ulbId: Number(ulbId),
+    };
+
+    if (empId) {
+      query += ` AND assigned_to = :empId `;
+      bind.empId = empId;
+    }
+
+    if (statusid) {
+      query += ` AND statusid = :statusid `;
+      bind.statusid = statusid;
+    }
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getPendingTaskReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
 module.exports = {
   getParentTaskDropdown,
   getTaskTypeDropdown,
@@ -1106,4 +1164,5 @@ module.exports = {
   getEmployeeListByUlb,
   getTaskAssignmentReport,
   getProgressMonitoringReport,
+  getPendingTaskReport,
 };
