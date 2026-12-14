@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import Layout from "../../../Components/Layout";
 import {
   Activity,
@@ -12,36 +11,10 @@ import {
 import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
 import { useAuth } from "../../../Context/AuthContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 import ExportExcelButton from "../../../Components/ExportButton/ExportExcelButton";
 import ExportPDFButton from "../../../Components/ExportButton/ExportPDFButton";
-
-const dummyTaskProgressData = [
-  {
-    TASK_ID: "TSK-001",
-    EMP_NAME: "Ravi Sharma",
-    PREVIOUS_STATUS: "New",
-    CURRENT_STATUS: "In Progress",
-    PROGRESS_DATE: "2026-12-02",
-    REMARKS: "Started the water pipeline inspection.",
-  },
-  {
-    TASK_ID: "TSK-002",
-    EMP_NAME: "Priya Menon",
-    PREVIOUS_STATUS: "In Progress",
-    CURRENT_STATUS: "Submitted",
-    PROGRESS_DATE: "2026-12-05",
-    REMARKS: "Survey completed, submitted for review.",
-  },
-  {
-    TASK_ID: "TSK-003",
-    EMP_NAME: "Amit Patel",
-    PREVIOUS_STATUS: "Submitted",
-    CURRENT_STATUS: "Completed",
-    PROGRESS_DATE: "2026-12-07",
-    REMARKS: "Approved by HOD. Task closed.",
-  },
-];
 
 const pdfColumns = [
   "Sr. No.",
@@ -53,27 +26,59 @@ const pdfColumns = [
   "Remarks",
 ];
 
+// Today's date as YYYY-MM-DD (for HTML date input)
+const getTodayDate = () => {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth() + 1).padStart(2, "0");
+  const d = String(today.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+// YYYY-MM-DD → D-MMM-YYYY (API format, e.g. 1-Dec-2026)
+const formatDateToAPI = (dateStr) => {
+  if (!dateStr) return "";
+  const [year, month, day] = dateStr.split("-");
+  const monthMap = {
+    "01": "Jan",
+    "02": "Feb",
+    "03": "Mar",
+    "04": "Apr",
+    "05": "May",
+    "06": "Jun",
+    "07": "Jul",
+    "08": "Aug",
+    "09": "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
+  };
+  return `${Number(day)}-${monthMap[month]}-${year}`;
+};
+
 const TaskProgressReport = () => {
   const { user } = useAuth();
   const ulbId = user?.ulbId;
   const { setLoading } = useLoader();
+  const { showAlert } = useAlert();
 
   const [statuses, setStatuses] = useState([]);
-  const [employees, setEmployees] = useState([]); // 🔴 NEW
+  const [employees, setEmployees] = useState([]);
   const [records, setRecords] = useState([]);
   const [searched, setSearched] = useState(false);
 
+  // Default to today's date
   const [filters, setFilters] = useState({
-    fromDate: "",
-    toDate: "",
+    fromDate: getTodayDate(),
+    toDate: getTodayDate(),
     empId: "",
     status: "",
   });
 
-  // 🔴 RENAMED + FIXED: Fetch both dropdowns in parallel
+  // Fetch both dropdowns in parallel
   const fetchDropdowns = async () => {
     if (!ulbId) {
-      toast.error("UlbId is missing, please login again");
+      showAlert("ULB ID is missing, please login again", "error");
       return;
     }
 
@@ -85,18 +90,17 @@ const TaskProgressReport = () => {
         apiClient.get(`/getEmployeeListByUlb?ulbId=${ulbId}`),
       ]);
 
-      // ✅ Statuses
       const statusRes = results[0];
       if (statusRes.status === "fulfilled" && statusRes.value?.success) {
         setStatuses(
           (statusRes.value.data || []).map((s) => ({
             label: s.STATUSNAME,
-            value: s.STATUSNAME,
-          }))
+            value: s.STATUSID,
+          })),
         );
       } else {
         console.error("Status fetch failed:", statusRes.reason);
-        toast.error("Failed to load statuses");
+        showAlert("Failed to load statuses", "error");
       }
 
       // ✅ Employees
@@ -106,15 +110,15 @@ const TaskProgressReport = () => {
           (empRes.value.data || []).map((e) => ({
             label: e.EMPLOYEE_NAME,
             value: e.EMPID,
-          }))
+          })),
         );
       } else {
         console.error("Employee fetch failed:", empRes.reason);
-        toast.error("Failed to load employees");
+        showAlert("Failed to load employees", "error");
       }
     } catch (error) {
       console.error(error);
-      toast.error("Failed to load dropdowns");
+      showAlert("Failed to load dropdowns", "error");
     } finally {
       setLoading(false);
     }
@@ -129,26 +133,64 @@ const TaskProgressReport = () => {
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
 
-    // if (!filters.fromDate || !filters.toDate) {
-    //   toast.error("Please select both dates");
-    //   return;
-    // }
+    if (!filters.fromDate || !filters.toDate) {
+      showAlert("Please select both From and To dates", "warning");
+      return;
+    }
 
-    setLoading(true);
-    setSearched(true);
+    if (filters.fromDate > filters.toDate) {
+      showAlert("From Date cannot be greater than To Date", "warning");
+      return;
+    }
 
-    // Simulate API Response — replace with real API later
-    setTimeout(() => {
-      setRecords(dummyTaskProgressData);
+    if (!ulbId) {
+      showAlert("ULB ID is missing, please login again", "error");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setSearched(true);
+      setRecords([]);
+
+      const params = new URLSearchParams({
+        ulbId: String(ulbId),
+        fromDate: formatDateToAPI(filters.fromDate),
+        toDate: formatDateToAPI(filters.toDate),
+      });
+
+      if (filters.empId) params.append("empId", filters.empId);
+      if (filters.status) params.append("statusid", filters.status);
+
+      const response = await apiClient.get(
+        `/getProgressMonitoringReport?${params.toString()}`,
+      );
+
+      if (response.success && Array.isArray(response.data)) {
+        setRecords(response.data);
+        if (response.data.length === 0) {
+          showAlert("No records found for the selected filters", "info");
+        }
+      } else {
+        showAlert(response.message || "Failed to fetch records", "error");
+      }
+    } catch (error) {
+      console.error("Report fetch error:", error);
+      showAlert(
+        error.message || "Something went wrong while fetching records",
+        "error",
+      );
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   const handleReset = () => {
-    setFilters({ fromDate: "", toDate: "", empId: "", status: "" });
+    const today = getTodayDate();
+    setFilters({ fromDate: today, toDate: today, empId: "", status: "" });
     setRecords([]);
     setSearched(false);
   };
@@ -161,9 +203,9 @@ const TaskProgressReport = () => {
   };
 
   const excelData = records.map((item, index) => ({
-    "Sr. No.": index + 1,
-    "Task ID": item.TASK_ID || "-",
-    Employee: item.EMP_NAME || "-",
+    "Sr. No.": item.SRNO ?? index + 1,
+    "Task ID": item.TASKID || "-",
+    Employee: item.EMPLOYEE || "-",
     "Previous Status": item.PREVIOUS_STATUS || "-",
     "Current Status": item.CURRENT_STATUS || "-",
     "Progress Date": formatDate(item.PROGRESS_DATE),
@@ -171,9 +213,9 @@ const TaskProgressReport = () => {
   }));
 
   const pdfRows = records.map((item, index) => [
-    index + 1,
-    item.TASK_ID || "-",
-    item.EMP_NAME || "-",
+    item.SRNO ?? index + 1,
+    item.TASKID || "-",
+    item.EMPLOYEE || "-",
     item.PREVIOUS_STATUS || "-",
     item.CURRENT_STATUS || "-",
     formatDate(item.PROGRESS_DATE),
@@ -329,6 +371,10 @@ const TaskProgressReport = () => {
               <div>
                 Total Records: <strong>{records.length}</strong>
               </div>
+              <div className="tar-filter-summary">
+                <span>From: {formatDate(filters.fromDate)}</span>
+                <span>To: {formatDate(filters.toDate)}</span>
+              </div>
             </div>
 
             <div className="tar-table-wrapper">
@@ -347,14 +393,14 @@ const TaskProgressReport = () => {
                 <tbody>
                   {records.length > 0 ? (
                     records.map((item, index) => (
-                      <tr key={index}>
-                        <td>{index + 1}</td>
+                      <tr key={item.TASKID || index}>
+                        <td>{item.SRNO ?? index + 1}</td>
                         <td>
                           <span className="tar-task-id">
-                            {item.TASK_ID || "-"}
+                            {item.TASKID || "-"}
                           </span>
                         </td>
-                        <td>{item.EMP_NAME || "-"}</td>
+                        <td>{item.EMPLOYEE || "-"}</td>
                         <td>
                           <span className="tar-status">
                             {item.PREVIOUS_STATUS || "-"}
