@@ -92,7 +92,7 @@ const TaskList = () => {
         setTasks([]);
       }
     } catch (err) {
-      toast.error(err?.message || "Failed to load tasks");
+      await showALert(err?.message || "Failed to load tasks", "error");
     } finally {
       setLoading(false);
     }
