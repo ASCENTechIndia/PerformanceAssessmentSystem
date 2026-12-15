@@ -174,15 +174,15 @@ const TaskList = () => {
       const response = await apiClient.post("/AOPT_TASK_INSUPD", newTask);
 
       if (response.success && Number(response.errorCode) === 9999) {
-        showAlert(response.errorMessage || "Task Created Successfully", "success");
+        await showAlert(response.errorMessage || "Task Created Successfully", "success");
         setCreateOpen(false);
 
         fetchTasks();
       } else {
-        showAlert(response.errorMessage || "Failed to create task", "error");
+        await showAlert(response.errorMessage || "Failed to create task", "error");
       }
     } catch (err) {
-      showAlert(err?.message || "Failed to create task", "error");
+      await showAlert(err?.message || "Failed to create task", "error");
     } finally {
       setLoading(false);
     }

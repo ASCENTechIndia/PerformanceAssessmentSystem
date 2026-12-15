@@ -488,7 +488,7 @@ const TaskHierarchyModal = ({ open, taskId, onClose }) => {
         if (cancelled) return;
         setTree(res.success && Array.isArray(res.data) ? res.data : []);
       } catch (err) {
-        if (!cancelled) showAlert("Failed to load task hierarchy", "error");
+        if (!cancelled) await showAlert("Failed to load task hierarchy", "error");
       } finally {
         if (!cancelled) setLoading(false);
       }
