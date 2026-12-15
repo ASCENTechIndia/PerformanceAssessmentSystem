@@ -115,7 +115,7 @@ const FrmAddTaskType = () => {
       }
     } catch (error) {
       console.error(error);
-      showAlert(error.message || "Failed to fetch ULB Dropdown", "error");
+      await showAlert(error.message || "Failed to fetch ULB Dropdown", "error");
       setUlbOptions([]);
     } finally {
       setLoading(false);
