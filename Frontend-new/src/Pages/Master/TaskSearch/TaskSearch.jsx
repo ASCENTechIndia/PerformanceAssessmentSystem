@@ -100,7 +100,7 @@ const TaskSearch = () => {
   useEffect(() => {
     const fetchEmployees = async () => {
       if (!user?.userId) return;
-
+      console.log(user?.userId);
       try {
         const res = await apiClient.get(
           `/getEmployeeHierarchyDropdown?rootEmpId=${user.userId}`
@@ -256,24 +256,24 @@ const TaskSearch = () => {
           </div>
 
           <div
-            className="grid grid-cols-1 md:grid-cols-3"
+            className="grid grid-cols-1 md:grid-cols-4"
             style={{
               padding: "16px 20px",
               gap: "16px",
               alignItems: "end",
             }}
           >
-            {/* Employee Dropdown */}
+            {/* Employee */}
             <div>
-              <label className="lbl">Employee <span style={{ color: "red" }}>*</span></label>
-
+              <label className="lbl">
+                Employee <span style={{ color: "red" }}>*</span>
+              </label>
               <select
                 className="input"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
               >
                 <option value="">-- Select Employee --</option>
-
                 {employees.map((emp) => (
                   <option key={emp.value} value={emp.value}>
                     {emp.label}
@@ -284,8 +284,9 @@ const TaskSearch = () => {
 
             {/* From Date */}
             <div>
-              <label className="lbl">From Date <span style={{ color: "red" }}>*</span></label>
-
+              <label className="lbl">
+                From Date <span style={{ color: "red" }}>*</span>
+              </label>
               <input
                 type="date"
                 className="input"
@@ -297,8 +298,9 @@ const TaskSearch = () => {
 
             {/* To Date */}
             <div>
-              <label className="lbl">To Date <span style={{ color: "red" }}>*</span></label>
-
+              <label className="lbl">
+                To Date <span style={{ color: "red" }}>*</span>
+              </label>
               <input
                 type="date"
                 className="input"
@@ -309,9 +311,10 @@ const TaskSearch = () => {
             </div>
 
             {/* Search Button */}
-            <div className="md:col-span-3 flex justify-end">
+            <div>
               <button
                 className="btn p"
+                style={{ width: "100%", justifyContent: "center" }}
                 onClick={handleSearch}
                 disabled={loading}
               >
