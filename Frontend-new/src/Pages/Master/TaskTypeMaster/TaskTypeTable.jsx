@@ -46,7 +46,7 @@ const TaskTypeTable = ({
                     </td>
                     <td>
                       <div className="tt">
-                        <b>{t.TASKTYPE_NAME}</b>
+                        {t.TASKTYPE_NAME}
                       </div>
                     </td>
                     <td style={{ whiteSpace: "normal", maxWidth: "350px" }}>

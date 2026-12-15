@@ -185,12 +185,33 @@ export const STATIC_MENU = [
       },
       {
         MENUID: 602,
-        MENUTITLE: "Task Status",
+        MENUTITLE: "Task Hierarchy",
         PAGEPATH: "/task-management/task-status",
         ICON: ListTodo,
       },
     ],
   },
+  {
+    MENUID: 7,
+    MENUTITLE: "Reports",
+    children: [
+      {
+        MENUID: 701,
+        MENUTITLE: "Task Assignment Register",
+        PAGEPATH: "/reports/task-assignment-register"
+      },
+      {
+        MENUID: 702,
+        MENUTITLE: "Task Progress Report",
+        PAGEPATH: "/reports/task-progress-report"
+      },
+      {
+        MENUID: 703,
+        MENUTITLE: "Pending & Overdue Task Report",
+        PAGEPATH: "/reports/pending-overdue-report"
+      }
+    ]
+  }
 ];
 
 export const ALL_NAV = [

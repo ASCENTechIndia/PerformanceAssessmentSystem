@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "../../../../apiClient";
+import { useAlert } from "../../../Context/AlertContext";
 
 // ext -> MIME type
 const MIME_MAP = {
@@ -55,7 +56,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
   const [attachment, setAttachment] = useState(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [fileUrl, setFileUrl] = useState("");
-  console.log(data);
+  const { showAlert } = useAlert();
 
   // Fetch attachment details when modal opens
   useEffect(() => {
@@ -74,7 +75,7 @@ const TaskProgressModal = ({ open, data, onClose }) => {
           setAttachment(res.data[0]);
         }
       } catch (err) {
-        toast.error("Failed to load attachment");
+        await showAlert("Failed to load attachment", "error");
       } finally {
         setLoadingFile(false);
       }

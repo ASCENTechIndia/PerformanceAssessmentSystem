@@ -15,159 +15,216 @@ import { toast } from "sonner";
 import Layout from "../../../Components/Layout";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
+import { Link } from "react-router-dom";
+import { useAlert } from "../../../Context/AlertContext";
+import { useLoader } from "../../../Context/LoaderContext";
+
+const getTodayDate = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
 
 const TaskSearch = () => {
   const { user } = useAuth();
   const ulbId = user?.ulbId;
 
   // State for Filters
-  const [viewRole, setViewRole] = useState("Commissioner");
-  const [deptId, setDeptId] = useState("");
+  // const [viewRole, setViewRole] = useState("Commissioner");
+  // const [deptId, setDeptId] = useState("");
   const [employeeId, setEmployeeId] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate, setFromDate] = useState(getTodayDate);
+  const [toDate, setToDate] = useState(getTodayDate);
+
+  const { showAlert } = useAlert();
 
   // State for UI & Data
-  const [departments, setDepartments] = useState([]);
+  // const [departments, setDepartments] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { setLoading } = useLoader();
+  const [loading, setLoader] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
+  const [hasSearched, setHasSearched] = useState(false);
 
   // Dynamic Labels based on View Role
-  const employeeLabel = useMemo(() => {
-    switch (viewRole) {
-      case "Commissioner":
-        return "Select HOD";
-      case "HOD":
-        return "Select Team Leader";
-      case "Team Leader":
-        return "Select Employee";
-      case "Employee":
-        return "Select Employee";
-      default:
-        return "Select Employee";
-    }
-  }, [viewRole]);
+  // const employeeLabel = useMemo(() => {
+  //   switch (viewRole) {
+  //     case "Commissioner":
+  //       return "Select HOD";
+  //     case "HOD":
+  //       return "Select Team Leader";
+  //     case "Team Leader":
+  //       return "Select Employee";
+  //     case "Employee":
+  //       return "Select Employee";
+  //     default:
+  //       return "Select Employee";
+  //   }
+  // }, [viewRole]);
 
   // Check if Department dropdown should be disabled
-  const isDeptDisabled = viewRole !== "Commissioner";
+  // const isDeptDisabled = viewRole !== "Commissioner";
 
-  useEffect(() => {
-    const fetchDepartments = async () => {
-      try {
-        const res = await apiClient.get("/getDepartmentDropdown");
-        if (res?.success && res?.data?.length > 0) {
-          setDepartments(
-            res.data.map((d) => ({ value: d.DEPT_ID, label: d.DEPT_NAME })),
-          );
-        } else {
-          setDepartments([]);
-        }
-      } catch (err) {
-        setDepartments([]);
-      }
-    };
-    fetchDepartments();
-  }, []);
+  // useEffect(() => {
+  //   const fetchDepartments = async () => {
+  //     try {
+  //       const res = await apiClient.get("/getDepartmentDropdown");
+  //       if (res?.success && res?.data?.length > 0) {
+  //         setDepartments(
+  //           res.data.map((d) => ({ value: d.DEPT_ID, label: d.DEPT_NAME })),
+  //         );
+  //       } else {
+  //         setDepartments([]);
+  //       }
+  //     } catch (err) {
+  //       setDepartments([]);
+  //     }
+  //   };
+  //   fetchDepartments();
+  // }, []);
 
   // Handle Department logic based on logged-in user
-  useEffect(() => {
-    if (viewRole !== "Commissioner" && user?.deptId) {
-      setDeptId(String(user.deptId));
-    } else if (viewRole === "Commissioner") {
-      setDeptId("");
-    }
-  }, [viewRole, user]);
+  // useEffect(() => {
+  //   if (viewRole !== "Commissioner" && user?.deptId) {
+  //     setDeptId(String(user.deptId));
+  //   } else if (viewRole === "Commissioner") {
+  //     setDeptId("");
+  //   }
+  // }, [viewRole, user]);
 
   // Fetch employees when Department changes
   useEffect(() => {
-    if (!deptId) {
-      setEmployees([]);
-      return;
-    }
     const fetchEmployees = async () => {
-      if (!ulbId) {
-        alert("UlbId is not set, please logged again");
-        return;
-      }
+      if (!user?.userId) return;
+      console.log(user?.userId);
       try {
         const res = await apiClient.get(
-          `/getEmployeeDropdown?deptId=${deptId}&ulbId=${ulbId}`,
+          `/getEmployeeHierarchyDropdown?rootEmpId=${user.userId}`
         );
-        if (res.success) {
+
+        if (res?.success && Array.isArray(res.data)) {
           setEmployees(
-            res.data.map((e) => ({ value: e.EMPID, label: e.EMPLOYEE_NAME })),
+            res.data.map((emp) => ({
+              value: emp.EMP_ID,
+              label:
+                String(emp.EMP_ID) === String(user.userId)
+                  ? "Myself"
+                  : emp.EMP_NAME,
+            }))
           );
+        } else {
+          setEmployees([]);
         }
       } catch (err) {
+        console.error("Failed to fetch employees:", err);
         setEmployees([]);
       }
     };
+
     fetchEmployees();
-    setEmployeeId(""); // Reset employee selection when dept changes
-  }, [deptId, user]);
+  }, [user?.userId]);
+
+  const getPriorityStyle = (priority) => {
+    switch (priority?.toUpperCase()) {
+      case "HIGH":
+        return { backgroundColor: "#fee2e2", color: "#dc2626" };
+
+      case "MEDIUM":
+        return { backgroundColor: "#fef3c7", color: "#b45309" };
+
+      case "LOW":
+        return { backgroundColor: "#dcfce7", color: "#15803d" };
+
+      case "CRITICAL":
+        return { backgroundColor: "#fce7f3", color: "#be185d" };
+
+      default:
+        return { backgroundColor: "#f1f5f9", color: "#475569" };
+    }
+  };
+
+  const getStatusStyle = (status) => {
+    switch (status?.toLowerCase()) {
+      case "completed":
+        return { backgroundColor: "#dcfce7", color: "#15803d" };
+
+      case "in progress":
+        return { backgroundColor: "#dbeafe", color: "#1d4ed8" };
+
+      case "assign":
+      case "assigned":
+        return { backgroundColor: "#e0f2fe", color: "#0369a1" };
+
+      case "pending":
+        return { backgroundColor: "#fef3c7", color: "#b45309" };
+
+      case "rework":
+        return { backgroundColor: "#fce7f3", color: "#be185d" };
+
+      default:
+        return { backgroundColor: "#f1f5f9", color: "#475569" };
+    }
+  };
+
+  const formatApiDate = (date) => {
+    if (!date) return "";
+
+    const [year, month, day] = date.split("-").map(Number);
+
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+
+    return `${String(day).padStart(2, "0")}-${monthNames[month - 1]}-${year}`;
+  };
 
   // Handle Search
   const handleSearch = async () => {
-    if (!fromDate || !toDate) {
-      toast.error("Please select a date range");
+    if (!employeeId) {
+      await showAlert("Please select an employee", "warning");
       return;
     }
 
-    setLoading(true);
-    try {
-      // Mock Data for demonstration
-      const mockTasks = [
-        {
-          id: "T-101",
-          title: "Safety Inspection – Zone A",
-          type: "Inspection",
-          assignedBy: "Shri Kumar",
-          assignedTo: "Ravi Sharma",
-          dueDate: "2026-12-15",
-          status: "In Progress",
-          bgColor: "#E0F2FE",
-          foreColor: "#0369A1",
-          description:
-            "Physical site inspection task with photographic evidence.",
-          criteria: "All 24 checklist items verified.",
-        },
-        {
-          id: "T-102",
-          title: "Vendor Document Audit",
-          type: "Audit",
-          assignedBy: "Shri Kumar",
-          assignedTo: "Priya Menon",
-          dueDate: "2026-12-20",
-          status: "Completed",
-          bgColor: "#e5f8f0",
-          foreColor: "#059669",
-          description:
-            "Audit the last 6 months of vendor compliance documents.",
-          criteria: "Audit report submitted with per-vendor score.",
-        },
-        {
-          id: "T-103",
-          title: "Quarterly Budget Review",
-          type: "Review",
-          assignedBy: "Sneha Iyer",
-          assignedTo: "Amit Patel",
-          dueDate: "2026-12-10",
-          status: "Pending",
-          bgColor: "#fff4e0",
-          foreColor: "#c2410c",
-          description: "Review Q3 budget vs actuals for the IT department.",
-          criteria: "Review submitted with variance analysis.",
-        },
-      ];
+    if (!fromDate || !toDate) {
+      await showAlert("Please select a date range", "warning");
+      return;
+    }
 
-      setTasks(mockTasks);
-      toast.success(`Found ${mockTasks.length} tasks`);
+    if (fromDate > toDate) {
+      await showAlert("From Date cannot be greater than To Date", "warning");
+      return;
+    }
+
+    setHasSearched(true);
+    setLoading(true);
+    setLoader(true);
+
+    try {
+      const formattedFromDate = formatApiDate(fromDate);
+      const formattedToDate = formatApiDate(toDate);
+
+      const res = await apiClient.get(
+        `/getTaskSearchDtls?employeeId=${employeeId}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+      );
+
+      if (res?.success && res.data.length > 0) {
+        setTasks(res.data || []);
+      } else {
+        setTasks([]);
+      }
     } catch (err) {
-      toast.error("Failed to fetch tasks");
+      console.error("Task Search Error:", err);
+      setTasks([]);
+      await showAlert(err.message || "Failed to fetch tasks", "error");
     } finally {
+      setLoader(false);
       setLoading(false);
+
     }
   };
 
@@ -183,7 +240,7 @@ const TaskSearch = () => {
               </div>
               <div>
                 <div className="crumb">
-                  <a href="/dashboard">Home</a> › Task Management › Task Search
+                  <Link to="/dashboard">Home</Link> › Task Management › Task Search
                 </div>
                 <h1>Task Explorer</h1>
                 <p>Search and view tasks across the organizational hierarchy</p>
@@ -197,196 +254,155 @@ const TaskSearch = () => {
           <div className="fh" style={{ fontSize: "17px" }}>
             SEARCH FILTERS
           </div>
+
           <div
-            className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6"
-            style={{ padding: "16px 20px" }}
+            className="grid grid-cols-1 md:grid-cols-4"
+            style={{
+              padding: "16px 20px",
+              gap: "16px",
+              alignItems: "end",
+            }}
           >
-            {/* View Role */}
-            <div style={{ flex: "1 1 200px" }}>
-              <label className="lbl">View As Role</label>
-              <select
-                className="input"
-                value={viewRole}
-                onChange={(e) => setViewRole(e.target.value)}
-              >
-                <option value="Commissioner">Commissioner</option>
-                <option value="HOD">HOD</option>
-                <option value="Team Leader">Team Leader</option>
-                <option value="Employee">Employee</option>
-              </select>
-            </div>
-
-            {/* Department */}
-            <div style={{ flex: "1 1 200px" }}>
-              <label className="lbl">Department</label>
-              <select
-                className="input"
-                value={deptId}
-                onChange={(e) => setDeptId(e.target.value)}
-                disabled={isDeptDisabled}
-                style={{
-                  opacity: isDeptDisabled ? 0.6 : 1,
-                  cursor: isDeptDisabled ? "not-allowed" : "pointer",
-                }}
-              >
-                <option value="">All Departments</option>
-                {departments.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Dynamic Employee Dropdown */}
-            <div style={{ flex: "1 1 200px" }}>
-              <label className="lbl">{employeeLabel}</label>
+            {/* Employee */}
+            <div>
+              <label className="lbl">
+                Employee <span style={{ color: "red" }}>*</span>
+              </label>
               <select
                 className="input"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                disabled={!deptId}
               >
-                <option value="">
-                  All {employeeLabel.replace("Select ", "")}
-                </option>
-                {employees.map((e) => (
-                  <option key={e.value} value={e.value}>
-                    {e.label}
+                <option value="">-- Select Employee --</option>
+                {employees.map((emp) => (
+                  <option key={emp.value} value={emp.value}>
+                    {emp.label}
                   </option>
                 ))}
               </select>
             </div>
 
             {/* From Date */}
-            <div style={{ flex: "1 1 150px" }}>
-              <label className="lbl">From Date</label>
+            <div>
+              <label className="lbl">
+                From Date <span style={{ color: "red" }}>*</span>
+              </label>
               <input
                 type="date"
                 className="input"
                 value={fromDate}
+                max={toDate || undefined}
                 onChange={(e) => setFromDate(e.target.value)}
               />
             </div>
 
             {/* To Date */}
-            <div style={{ flex: "1 1 150px" }}>
-              <label className="lbl">To Date</label>
+            <div>
+              <label className="lbl">
+                To Date <span style={{ color: "red" }}>*</span>
+              </label>
               <input
                 type="date"
                 className="input"
                 value={toDate}
+                min={fromDate || undefined}
                 onChange={(e) => setToDate(e.target.value)}
               />
             </div>
 
             {/* Search Button */}
-            <div className="flex items-end justify-end">
+            <div>
               <button
                 className="btn p"
+                style={{ width: "100%", justifyContent: "center" }}
                 onClick={handleSearch}
                 disabled={loading}
               >
-                <Search size={16} /> {loading ? "Searching..." : "Search Tasks"}
+                <Search size={16} />
+                {loading ? "Searching..." : "Search Tasks"}
               </button>
             </div>
           </div>
         </div>
 
         {/* RESULTS TABLE */}
-        <div className="card">
-          <div className="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th
-                    style={{
-                      paddingLeft: "20px",
-                      color: "black",
-                      fontSize: "13px",
-                    }}
-                  >
-                    Task ID
-                  </th>
-                  <th style={{ color: "black", fontSize: "13px" }}>
-                    Task Title
-                  </th>
-                  <th style={{ color: "black", fontSize: "13px" }}>
-                    Task Type
-                  </th>
-                  <th style={{ color: "black", fontSize: "13px" }}>
-                    Assigned By
-                  </th>
-                  <th style={{ color: "black", fontSize: "13px" }}>
-                    Assigned To
-                  </th>
-                  <th style={{ color: "black", fontSize: "13px" }}>Due Date</th>
-                  <th style={{ color: "black", fontSize: "13px" }}>Status</th>
-                  <th
-                    style={{
-                      textAlign: "right",
-                      paddingRight: "20px",
-                      color: "black",
-                      fontSize: "13px",
-                    }}
-                  >
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {tasks.length === 0 ? (
+        {hasSearched && (
+          <div className="card">
+            <div className="tbl-wrap">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan={8} className="no-rows">
-                      No tasks found. Select filters and click Search.
-                    </td>
+                    <th style={{ paddingLeft: "20px" }}>Task ID</th>
+                    <th>Task Title</th>
+                    <th>Department</th>
+                    <th>Assigned By</th>
+                    <th>Assigned To</th>
+                    <th>Priority</th>
+                    <th>Status</th>
                   </tr>
-                ) : (
-                  tasks.map((task) => (
-                    <tr key={task.id}>
-                      <td style={{ paddingLeft: "20px" }}>
-                        <span className="idb">{task.id}</span>
-                      </td>
-                      <td>
-                        <div className="tt">{task.title}</div>
-                      </td>
-                      <td>{task.type}</td>
-                      <td>{task.assignedBy}</td>
-                      <td>{task.assignedTo}</td>
-                      <td>
-                        {new Date(task.dueDate).toLocaleDateString("en-IN", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </td>
-                      <td>
-                        <span
-                          className="pill np"
-                          style={{
-                            backgroundColor: task.bgColor,
-                            color: task.foreColor,
-                          }}
-                        >
-                          {task.status}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: "right", paddingRight: "20px" }}>
-                        <button
-                          className="ab"
-                          onClick={() => setSelectedTask(task)}
-                          title="View Full Details"
-                        >
-                          <Eye size={16} />
-                        </button>
+                </thead>
+
+                <tbody>
+                  {tasks.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ padding: 0 }}>
+                        <div className="task-empty-state">
+                          <div className="task-empty-icon">
+                            <Search size={28} />
+                          </div>
+
+                          <h3>No Tasks Found</h3>
+
+                          <p>
+                            We couldn't find any tasks matching your selected filters.
+                          </p>
+
+                          <span>
+                            Try selecting a different employee or adjusting the date range.
+                          </span>
+                        </div>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    tasks.map((task) => (
+                      <tr key={task.TASK_ID}>
+                        <td style={{ paddingLeft: "20px" }}>
+                          <span>{task.TASK_ID}</span>
+                        </td>
+
+                        <td>
+                          <div className="tt">{task.TASK_TITLE || "-"}</div>
+                        </td>
+
+                        <td>{task.DEPT_NAME || "-"}</td>
+                        <td>{task.ASSIGNED_BY || "-"}</td>
+                        <td>{task.ASSIGNED_TO || "-"}</td>
+
+                        <td>
+                          <span
+                            className="pill np"
+                            style={getPriorityStyle(task.PRIORITY)}
+                          >
+                            {task.PRIORITY || "-"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            className="pill np"
+                            style={getStatusStyle(task.STATUSNAME)}
+                          >
+                            {task.STATUSNAME || "-"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* VIEW TASK POPUP MODAL */}

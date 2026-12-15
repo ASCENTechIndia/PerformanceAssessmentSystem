@@ -11,12 +11,14 @@ import {
 import { toast } from "sonner";
 import apiClient from "../../../../apiClient";
 import TaskProgressModal from "./TaskProgressModal";
+import { useAlert } from "../../../Context/AlertContext";
 
 const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
   const [listData, setListData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedProgress, setSelectedProgress] = useState(null);
+  const { showAlert } = useAlert();
 
   useEffect(() => {
     if (!open || !taskAssignedId) return;
@@ -34,7 +36,7 @@ const TaskHistoryModal = ({ open, taskAssignedId, onClose }) => {
           setListData([]);
         }
       } catch (err) {
-        toast.error("Failed to load task progress");
+        await showAlert("Failed to load task progress", "error");
       } finally {
         setLoading(false);
       }

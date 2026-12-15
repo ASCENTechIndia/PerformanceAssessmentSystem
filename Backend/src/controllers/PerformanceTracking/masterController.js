@@ -224,10 +224,140 @@ async function AOPT_EMPLOYEE_MAPPING_INSUPD(req, res) {
   }
 }
 
+async function getEmployeeHierarchyDropdown(req, res) {
+  let connection;
+
+  try {
+    connection = await getConnection();
+
+    const { rootEmpId } = req.query;
+
+    if (!rootEmpId) {
+      return res.json({
+        success: false,
+        errorMessage: "Root Employee Id is required",
+      });
+    }
+
+    const query = `
+      SELECT
+        emp_id,
+        emp_name
+      FROM view_employee_hierarchy_list
+      WHERE root_emp_id = :rootEmpId
+      ORDER BY hierarchy_level
+    `;
+
+    const bind = {
+      rootEmpId: Number(rootEmpId),
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+
+  } catch (error) {
+    console.error("getEmployeeHierarchyDropdown error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getTaskSearch(req, res) {
+  let connection;
+
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, employeeId } = req.query;
+
+    if (!fromDate) {
+      return res.json({
+        success: false,
+        errorMessage: "From Date is required",
+      });
+    }
+
+    if (!toDate) {
+      return res.json({
+        success: false,
+        errorMessage: "To Date is required",
+      });
+    }
+
+    if (!employeeId) {
+      return res.json({
+        success: false,
+        errorMessage: "Employee Id is required",
+      });
+    }
+
+    const query = `
+      SELECT *
+      FROM view_Task_Assignment_Register
+      WHERE TRUNC(insdt) BETWEEN TO_DATE(:fromDate, 'DD-MON-YYYY')
+                            AND TO_DATE(:toDate, 'DD-MON-YYYY')
+        AND assignedto_empid = :employeeId
+      ORDER BY insdt DESC
+    `;
+
+    const bind = {
+      fromDate,
+      toDate,
+      employeeId: employeeId,
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+
+  } catch (error) {
+    console.error("getTaskSearch error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
 module.exports = {
   AOPT_TASKTYPE_INSUPD,
   getTaskTypeList,
   getDepartmentDropdown,
   getEmployeeDropdown,
   AOPT_EMPLOYEE_MAPPING_INSUPD,
+  getEmployeeHierarchyDropdown,
+  getTaskSearch
 };

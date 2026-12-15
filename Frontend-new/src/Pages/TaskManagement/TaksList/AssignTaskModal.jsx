@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useAuth } from "../../../Context/AuthContext";
 import { useLoader } from "../../../Context/LoaderContext";
 import { useConfirmation } from "../../../Context/ConfirmationContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const PRIORITIES = ["Low", "Medium", "High", "Critical"];
 
@@ -69,6 +70,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { confirmAction } = useConfirmation();
+  const { showAlert } = useAlert();
 
   const {
     register,
@@ -145,9 +147,10 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
     } catch (err) {
       setAssignedToOptions([]);
       console.error(err);
-      toast.error(
-        err.message || "Failed to fetch Assigned To employee dropdown",
-      );
+      // await showAlert(
+      //   err.message || "Failed to fetch Assigned To employee dropdown",
+      //   "error"
+      // );
     } finally {
       setLoading(false);
     }
@@ -172,7 +175,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
     } catch (err) {
       setStatusOptions([]);
       console.error(err);
-      toast.error(err.message || "Failed to fetch Status dropdown options");
+      // toast.error(err.message || "Failed to fetch Status dropdown options");
     } finally {
       setLoading(false);
     }
@@ -187,7 +190,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
       if (!confirmed) return;
 
       setLoading(true);
-      const document = data.document[0];
+      const document = data.document[0] ?? "";
 
       const payload = {
         IN_MODE: 1,
@@ -207,9 +210,9 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
         IN_ACTIONREMARK: data.actionRemark,
         IN_meetingreference: data.meetingReference,
         IN_USERID: userId,
-        IN_FILENAME: document.fileName,
-        IN_FILEDOC: document.base64,
-        IN_FILETYPE: document.fileType,
+        IN_FILENAME: document.fileName || null,
+        IN_FILEDOC: document.base64 || null,
+        IN_FILETYPE: document.fileType || null ,
       };
 
       const response = await apiClient.post(
@@ -217,15 +220,15 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
         payload,
       );
       if (response.success && response.errorCode === 9999) {
-        toast.success(response.errorMessage);
+        await showAlert(response.errorMessage, "success");
         reset();
         onClose();
       } else {
-        toast.error(response.errorMessage);
+        await showAlert(response.errorMessage, "error");
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message || "Failed to assign task");
+      await showAlert(error.message || "Failed to assign task", "error");
     } finally {
       setLoading(false);
     }
@@ -237,7 +240,7 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
       fetchStatusDropdown();
     }
   }, [user]);
-  console.log(statusOptions);
+
   if (!open || !task) return null;
 
   return (
@@ -448,22 +451,27 @@ const AssignTaskModal = ({ open, onClose, task, onAssign, createdBy = "" }) => {
                 type="text"
                 placeholder="Enter Remark"
                 className="input"
-                {...register("actionRemark")}
+                {...register("actionRemark", { required: "Required" })}
               />
+              {errors.actionRemark && (
+                <div className="em" style={{ display: "flex" }}>
+                  <AlertTriangle size={14} /> {errors.actionRemark.message}
+                </div>
+              )}
             </div>
 
             {/* Documents */}
             <div className="field full">
               <label className="lbl">
-                Documents <i>*</i>
+                Documents
               </label>
 
               <Controller
                 name="document"
                 control={control}
                 rules={{
-                  validate: (files) =>
-                    files?.length > 0 || "Please upload at least one document",
+                  // validate: (files) =>
+                  //   files?.length > 0 || "Please upload at least one document",
                 }}
                 render={({ field }) => {
                   const files = Array.isArray(field.value) ? field.value : [];

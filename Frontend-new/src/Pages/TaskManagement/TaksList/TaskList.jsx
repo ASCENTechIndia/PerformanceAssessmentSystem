@@ -11,6 +11,7 @@ import ViewTaskModal from "./ViewTaskModal";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
 import { useLoader } from "../../../Context/LoaderContext";
+import { useAlert } from "../../../Context/AlertContext";
 
 const mapApiRow = (row) => ({
   id: row.TASK_ID || "",
@@ -64,6 +65,7 @@ const TaskList = () => {
   const ulbId = user?.ulbId;
   const deptId = user?.deptId;
   const { setLoading } = useLoader();
+  const { showAlert } = useAlert();
 
   const [tasks, setTasks] = useState([]);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -90,7 +92,7 @@ const TaskList = () => {
         setTasks([]);
       }
     } catch (err) {
-      toast.error(err?.message || "Failed to load tasks");
+      await showAlert(err?.message || "Failed to load tasks", "error");
     } finally {
       setLoading(false);
     }
@@ -118,7 +120,7 @@ const TaskList = () => {
   }, []);
 
   const filteredByFilters = useMemo(() => {
-    console.log("filers :", filters);
+    // console.log("filers :", filters);
     const q = filters.search.trim().toLowerCase();
     return tasks.filter((t) => {
       const matchSearch =
@@ -172,15 +174,15 @@ const TaskList = () => {
       const response = await apiClient.post("/AOPT_TASK_INSUPD", newTask);
 
       if (response.success && Number(response.errorCode) === 9999) {
-        toast.success(response.errorMessage || "Task Created Successfully");
+        showAlert(response.errorMessage || "Task Created Successfully", "success");
         setCreateOpen(false);
 
         fetchTasks();
       } else {
-        toast.error(response.errorMessage || "Failed to create task");
+        showAlert(response.errorMessage || "Failed to create task", "error");
       }
     } catch (err) {
-      toast.error(err?.message || "Failed to create task");
+      showAlert(err?.message || "Failed to create task", "error");
     } finally {
       setLoading(false);
     }
@@ -259,6 +261,9 @@ const TaskList = () => {
               onAssign={handleAssign}
               allowAssign={activeTab === "my-task"}
               onView={(task) => setViewingTask(task)}
+              assignedColumnLabel={
+                activeTab === "my-task" ? "Assigned By" : "Assigned To"
+              }
             />
           )}
         </div>

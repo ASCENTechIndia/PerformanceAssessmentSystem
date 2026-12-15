@@ -1,10 +1,10 @@
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { ChevronDown, LogOut, User, Lock } from "lucide-react"; // Using Lucide to match the new theme
-import { useAuth } from "../../Context/AuthContext"; // Import your auth context
+import { ChevronDown, LogOut, User, Lock } from "lucide-react"; 
+import { useAuth } from "../../Context/AuthContext"; 
 import { useNavigate } from "react-router-dom";
 
 const SecondDropdown = ({ userName = "Admin" }) => {
-  const { logout } = useAuth(); // Assuming you have a logout function in your context
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   // Generate initials for the avatar
@@ -55,7 +55,7 @@ const SecondDropdown = ({ userName = "Admin" }) => {
           </div>
         </div>
 
-        <MenuItem>
+        {/* <MenuItem>
           <a href="/profile" className="menu-item">
             <User className="i" /> My Profile
           </a>
@@ -65,7 +65,7 @@ const SecondDropdown = ({ userName = "Admin" }) => {
           <a href="/change-password" className="menu-item">
             <Lock className="i" /> Change Password
           </a>
-        </MenuItem>
+        </MenuItem> */}
 
         {/* Separator line */}
         <div

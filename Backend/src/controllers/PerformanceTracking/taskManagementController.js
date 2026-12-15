@@ -110,12 +110,12 @@ async function AOPT_TASK_INSUPD(req, res) {
       IN_TASK_COMPLETIONCRITERIA: payload.IN_TASK_COMPLETIONCRITERIA ?? "",
       IN_TASK_EXCEPCTEDDAYS:
         payload.IN_TASK_EXCEPCTEDDAYS === null ||
-        payload.IN_TASK_EXCEPCTEDDAYS === undefined
+          payload.IN_TASK_EXCEPCTEDDAYS === undefined
           ? 0
           : Number(payload.IN_TASK_EXCEPCTEDDAYS),
       IN_TASK_PARENTID:
         payload.IN_TASK_PARENTID === null ||
-        payload.IN_TASK_PARENTID === undefined
+          payload.IN_TASK_PARENTID === undefined
           ? 0
           : Number(payload.IN_TASK_PARENTID),
       IN_TASK_ISACTIVE: payload.IN_TASK_ISACTIVE,
@@ -208,7 +208,7 @@ async function AOPT_TASKSTATUS_INSUPD(req, res) {
       IN_MODE: payload.IN_MODE,
       IN_TASKSTATUS_ID:
         payload.IN_TASKSTATUS_ID === null ||
-        payload.IN_TASKSTATUS_ID === undefined
+          payload.IN_TASKSTATUS_ID === undefined
           ? 0
           : Number(payload.IN_TASKSTATUS_ID),
       IN_TASKSTATUS_CODE: payload.IN_TASKSTATUS_CODE,
@@ -217,7 +217,7 @@ async function AOPT_TASKSTATUS_INSUPD(req, res) {
       IN_TASKSTATUS_FORECOLOR: payload.IN_TASKSTATUS_FORECOLOR ?? null,
       IN_DISPLAYORDER:
         payload.IN_DISPLAYORDER === null ||
-        payload.IN_DISPLAYORDER === undefined
+          payload.IN_DISPLAYORDER === undefined
           ? 0
           : Number(payload.IN_DISPLAYORDER),
       IN_FINALSTATUS:
@@ -409,8 +409,8 @@ async function AOPT_TASKASSIGNMENT_INSUPD(req, res) {
       // Handles null or number
       IN_TASKASSIGNMENT_ID:
         payload.IN_TASKASSIGNMENT_ID === null ||
-        payload.IN_TASKASSIGNMENT_ID === undefined ||
-        payload.IN_TASKASSIGNMENT_ID === ""
+          payload.IN_TASKASSIGNMENT_ID === undefined ||
+          payload.IN_TASKASSIGNMENT_ID === ""
           ? null
           : Number(payload.IN_TASKASSIGNMENT_ID),
 
@@ -920,6 +920,620 @@ async function getHierarchyViewData(req, res) {
   }
 }
 
+async function getEmployeeListByUlb(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { ulbId } = req.query;
+    if (!ulbId) {
+      return res.json({ success: false, errorMessage: "ULbId is required" });
+    }
+
+    if (!ulbId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "ULB ID is required" });
+    }
+
+    const query = `
+      SELECT empid, employee_name 
+      FROM view_employee_list 
+      WHERE ulbid = :ulbId
+    `;
+
+    const bind = {
+      ulbId: Number(ulbId),
+    };
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getEmployeeListByUlb error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getTaskAssignmentReport(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, empId, ulbId, statusid } = req.query;
+
+    if (!fromDate || !toDate || !ulbId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and ulbId are required",
+      });
+    }
+
+    let query = `
+      select * from  view_Task_Assignment_Register 
+      where trunc(insdt) between :fromDate and  :toDate
+      and ulbid = :ulbId
+    `;
+
+    let bind = {
+      fromDate: fromDate,
+      toDate: toDate,
+      ulbId: Number(ulbId),
+    };
+
+    if (empId) {
+      query += ` and assignedby_empid=:empId `;
+      bind.empId = empId;
+    }
+
+    if (statusid) {
+      query += ` and statusid = :statusid `;
+      bind.statusid = statusid;
+    }
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getTaskAssignmentReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getProgressMonitoringReport(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, ulbId, empId, statusid } = req.query;
+
+    if (!fromDate || !toDate || !ulbId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and ulbId are required",
+      });
+    }
+
+    let query = `
+      SELECT * FROM view_Progress_Monitoring
+      WHERE TRUNC(insdt) BETWEEN :fromDate AND :toDate
+      AND ulbid = :ulbId
+    `;
+
+    const bind = {
+      fromDate: fromDate,
+      toDate: toDate,
+      ulbId: Number(ulbId),
+    };
+
+    if (empId) {
+      query += ` AND empid = :empId `;
+      bind.empId = Number(empId);
+    }
+
+    if (statusid) {
+      query += ` AND current_statusid = :statusid `;
+      bind.statusid = Number(statusid);
+    }
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getProgressMonitoringReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+async function getPendingTaskReport(req, res) {
+  let connection;
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, ulbId, empId, statusid } = req.query;
+
+    if (!fromDate || !toDate || !ulbId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and ulbId are required",
+      });
+    }
+
+    let query = `
+      SELECT * FROM view_Management_Monitoring
+      WHERE TRUNC(insdt) BETWEEN :fromDate AND :toDate
+      AND ulbid = :ulbId
+    `;
+
+    const bind = {
+      fromDate: fromDate,
+      toDate: toDate,
+      ulbId: Number(ulbId),
+    };
+
+    if (empId) {
+      query += ` AND assigned_to = :empId `;
+      bind.empId = empId;
+    }
+
+    if (statusid) {
+      query += ` AND statusid = :statusid `;
+      bind.statusid = statusid;
+    }
+
+    const result = await connection.execute(query, bind, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    res.json({
+      success: true,
+      data: result.rows || [],
+    });
+  } catch (error) {
+    console.error("getPendingTaskReport error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+
+async function getTaskStats(req, res) {
+  let connection;
+
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, empId } = req.query;
+
+    // Validate required parameters
+    if (!fromDate || !toDate || !empId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and empId are required",
+      });
+    }
+
+    const query = `
+      SELECT
+        tasktype,
+        COUNT(1) AS total_tasks,
+
+        SUM(
+          CASE
+            WHEN finalstatus = '1' THEN 1
+            ELSE 0
+          END
+        ) AS complete_tasks,
+
+        SUM(
+          CASE
+            WHEN finalstatus <> '1'
+             AND finalstatus IS NOT NULL
+            THEN 1
+            ELSE 0
+          END
+        ) AS inprogress_tasks,
+
+        SUM(
+          CASE
+            WHEN finalstatus IS NULL THEN 1
+            ELSE 0
+          END
+        ) AS pending_tasks
+
+      FROM view_dashboard_det
+
+      WHERE TRUNC(insdt) BETWEEN
+        TO_DATE(:fromDate, 'DD-MON-YYYY')
+        AND TO_DATE(:toDate, 'DD-MON-YYYY')
+
+        AND insby = :empId
+
+      GROUP BY tasktype
+
+      ORDER BY tasktype
+    `;
+
+    const bind = {
+      fromDate,
+      toDate,
+      empId,
+    };
+
+    const result = await connection.execute(
+      query,
+      bind,
+      {
+        outFormat: oracledb.OUT_FORMAT_OBJECT,
+      }
+    );
+
+    return res.json({
+      success: true,
+      data: result.rows || [],
+    });
+
+  } catch (error) {
+    console.error("getTaskStats error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+
+async function getTaskOverdueStats(req, res) {
+  let connection;
+
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, empId } = req.query;
+
+    // Validate required parameters
+    if (!fromDate || !toDate || !empId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and empId are required",
+      });
+    }
+
+    const query = `
+      WITH cte_tasktypes AS
+      (
+        SELECT 'A' tasktype, 'My Task' task_name FROM dual
+        UNION ALL
+        SELECT 'C' tasktype, 'Assigned/Created By Me' task_name FROM dual
+      ),
+
+      cte_tasks AS
+      (
+        SELECT
+          tasktype,
+
+          COUNT(1) total_tasks,
+
+          SUM(
+            CASE
+              WHEN finalstatus = '1'
+              THEN 1 ELSE 0
+            END
+          ) complete_tasks,
+
+          SUM(
+            CASE
+              WHEN NVL(finalstatus, '0') <> '1'
+               AND duedate < TRUNC(SYSDATE)
+              THEN 1 ELSE 0
+            END
+          ) overdue_tasks,
+
+          SUM(
+            CASE
+              WHEN NVL(finalstatus, '0') <> '1'
+               AND duedate >= TRUNC(SYSDATE)
+              THEN 1 ELSE 0
+            END
+          ) ontrack_tasks,
+
+          SUM(
+            CASE
+              WHEN NVL(finalstatus, '0') <> '1'
+               AND duedate IS NULL
+              THEN 1 ELSE 0
+            END
+          ) no_duedate_tasks
+
+        FROM view_dashboard_det
+
+        WHERE insdt >= TO_DATE(:fromDate, 'DD-MON-YYYY')
+          AND insdt < TO_DATE(:toDate, 'DD-MON-YYYY') + 1
+          AND insby = :empId
+          AND tasktype IN ('A', 'C')
+
+        GROUP BY tasktype
+      )
+
+      SELECT
+        tt.tasktype,
+        tt.task_name,
+
+        NVL(t.total_tasks, 0) total_tasks,
+        NVL(t.complete_tasks, 0) complete_tasks,
+        NVL(t.overdue_tasks, 0) overdue_tasks,
+        NVL(t.ontrack_tasks, 0) ontrack_tasks,
+        NVL(t.no_duedate_tasks, 0) no_duedate_tasks,
+
+        NVL(t.overdue_tasks, 0) +
+        NVL(t.ontrack_tasks, 0) total_open_tasks,
+
+        NVL(
+          ROUND(
+            t.overdue_tasks * 100 /
+            NULLIF(t.overdue_tasks + t.ontrack_tasks, 0),
+            2
+          ), 0
+        ) overdue_percentage,
+
+        NVL(
+          ROUND(
+            t.ontrack_tasks * 100 /
+            NULLIF(t.overdue_tasks + t.ontrack_tasks, 0),
+            2
+          ), 0
+        ) ontrack_percentage
+
+      FROM cte_tasktypes tt
+
+      LEFT JOIN cte_tasks t
+        ON tt.tasktype = t.tasktype
+
+      ORDER BY tt.tasktype
+    `;
+
+    const bind = {
+      fromDate,
+      toDate,
+      empId,
+    };
+
+    const result = await connection.execute(
+      query,
+      bind,
+      {
+        outFormat: oracledb.OUT_FORMAT_OBJECT,
+      }
+    );
+
+    return res.json({
+      success: true,
+      data: result.rows || [],
+    });
+
+  } catch (error) {
+    console.error("getTaskOverdueStats error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+
+async function getMonthlyTaskStats(req, res) {
+  let connection;
+
+  try {
+    connection = await getConnection();
+
+    const { fromDate, toDate, empId } = req.query;
+
+    // Validate required parameters
+    if (!fromDate || !toDate || !empId) {
+      return res.status(400).json({
+        success: false,
+        message: "fromDate, toDate, and empId are required",
+      });
+    }
+
+    const query = `
+      WITH cte_months AS
+      (
+        SELECT ADD_MONTHS(
+          TRUNC(TO_DATE(:fromDate, 'DD-MON-YYYY'), 'MM'),
+          LEVEL - 1
+        ) month_date
+
+        FROM dual
+
+        CONNECT BY LEVEL <= MONTHS_BETWEEN(
+          TRUNC(TO_DATE(:toDate, 'DD-MON-YYYY'), 'MM'),
+          TRUNC(TO_DATE(:fromDate, 'DD-MON-YYYY'), 'MM')
+        ) + 1
+      ),
+
+      cte_tasktypes AS
+      (
+        SELECT 'A' tasktype FROM dual
+        UNION ALL
+        SELECT 'C' tasktype FROM dual
+      ),
+
+      cte_tasks AS
+      (
+        SELECT
+          TRUNC(insdt, 'MM') month_date,
+          tasktype,
+
+          COUNT(1) total_tasks,
+
+          SUM(
+            CASE
+              WHEN finalstatus = '1' THEN 1
+              ELSE 0
+            END
+          ) complete_tasks,
+
+          SUM(
+            CASE
+              WHEN finalstatus <> '1'
+               AND finalstatus IS NOT NULL
+              THEN 1
+              ELSE 0
+            END
+          ) inprogress_tasks,
+
+          SUM(
+            CASE
+              WHEN finalstatus IS NULL
+              THEN 1
+              ELSE 0
+            END
+          ) pending_tasks
+
+        FROM view_dashboard_det
+
+        WHERE insdt >= TO_DATE(:fromDate, 'DD-MON-YYYY')
+          AND insdt < TO_DATE(:toDate, 'DD-MON-YYYY') + 1
+          AND insby = :empId
+          AND tasktype IN ('A', 'C')
+
+        GROUP BY
+          TRUNC(insdt, 'MM'),
+          tasktype
+      )
+
+      SELECT
+        TO_CHAR(m.month_date, 'Mon') month_name,
+        TO_CHAR(m.month_date, 'YYYY') year_name,
+        m.month_date,
+        tt.tasktype,
+
+        NVL(t.total_tasks, 0) total_tasks,
+        NVL(t.complete_tasks, 0) complete_tasks,
+        NVL(t.inprogress_tasks, 0) inprogress_tasks,
+        NVL(t.pending_tasks, 0) pending_tasks
+
+      FROM cte_months m
+
+      CROSS JOIN cte_tasktypes tt
+
+      LEFT JOIN cte_tasks t
+        ON m.month_date = t.month_date
+        AND tt.tasktype = t.tasktype
+
+      ORDER BY
+        tt.tasktype,
+        m.month_date
+    `;
+
+    const bind = {
+      fromDate,
+      toDate,
+      empId,
+    };
+
+    const result = await connection.execute(
+      query,
+      bind,
+      {
+        outFormat: oracledb.OUT_FORMAT_OBJECT,
+      }
+    );
+
+    return res.json({
+      success: true,
+      data: result.rows || [],
+    });
+
+  } catch (error) {
+    console.error("getMonthlyTaskStats error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error("Error closing DB connection:", err);
+      }
+    }
+  }
+}
+
+
+
 module.exports = {
   getParentTaskDropdown,
   getTaskTypeDropdown,
@@ -939,4 +1553,11 @@ module.exports = {
   getTaskAssignList,
   getHierarchyViewData,
   getAssignImage,
+  getEmployeeListByUlb,
+  getTaskAssignmentReport,
+  getProgressMonitoringReport,
+  getPendingTaskReport,
+  getTaskStats,
+  getTaskOverdueStats,
+  getMonthlyTaskStats
 };

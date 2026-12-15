@@ -14,6 +14,7 @@ import apiClient from "../../../../apiClient";
 import { useAuth } from "../../../Context/AuthContext";
 import { useLoader } from "../../../Context/LoaderContext";
 import { toast } from "sonner";
+import { useAlert } from "../../../Context/AlertContext";
 
 const HierarchyMapping = () => {
   const { setLoading } = useLoader();
@@ -21,6 +22,7 @@ const HierarchyMapping = () => {
   const ulbId = user?.ulbId;
   const userId = user?.userId;
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
 
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [employeeOptions, setEmployeeOptions] = useState([]);
@@ -66,7 +68,7 @@ const HierarchyMapping = () => {
     } catch (err) {
       setDepartmentOptions([]);
       console.error(err);
-      toast.error(err.message || "Failed to fetch departments");
+      await showAlert(err.message || "Failed to fetch departments", "error");
     } finally {
       setLoading(false);
     }
@@ -94,7 +96,7 @@ const HierarchyMapping = () => {
     } catch (err) {
       setEmployeeOptions([]);
       console.error(err);
-      toast.error(err.message || "Failed to fetch employees");
+      await showAlert(err.message || "Failed to fetch employees", "error");
     } finally {
       setLoading(false);
     }
@@ -118,17 +120,17 @@ const HierarchyMapping = () => {
       );
 
       if (response.success && response.errorCode === 9999) {
-        toast.success(response.errorMessage);
+        await showAlert(response.errorMessage, "success");
         reset();
         navigate("/master/HierarchyMapping", {
           replace: true,
         });
       } else {
-        toast.error(response.errorMessage);
+        await showAlert(response.errorMessage, "error");
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message || "Failed to submit mapping data.");
+      await showAlert(error.message || "Failed to submit mapping data.", "error");
     } finally {
       setLoading(false);
     }
