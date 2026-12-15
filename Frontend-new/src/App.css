@@ -6303,15 +6303,6 @@ textarea.input {
   }
 }
 
-/* ==========================================================================
-   LOGIN PAGE – glass card over photo background
-   (kept outside @layer on purpose so it also wins over the classes that the
-    shared <Button> component may add)
-
-   >>> Set your background image file name in .login-page below.
-       Path is relative to THIS css file (assumed to be in /src):
-       ./assets/bg-img/<your-file>
-   ========================================================================== */
 .login-page {
   min-height: 100vh;
   display: flex;
