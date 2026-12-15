@@ -16,6 +16,8 @@ import Layout from "../../../Components/Layout";
 import { useAuth } from "../../../Context/AuthContext";
 import apiClient from "../../../../apiClient";
 import { Link } from "react-router-dom";
+import { useAlert } from "../../../Context/AlertContext";
+import { useLoader } from "../../../Context/LoaderContext";
 
 const getTodayDate = () => {
   const today = new Date();
@@ -37,11 +39,14 @@ const TaskSearch = () => {
   const [fromDate, setFromDate] = useState(getTodayDate);
   const [toDate, setToDate] = useState(getTodayDate);
 
+  const { showAlert } = useAlert();
+
   // State for UI & Data
   // const [departments, setDepartments] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { setLoading } = useLoader();
+  const [loading, setLoader] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -181,22 +186,23 @@ const TaskSearch = () => {
   // Handle Search
   const handleSearch = async () => {
     if (!employeeId) {
-      toast.error("Please select an employee");
+      await showAlert("Please select an employee", "warning");
       return;
     }
 
     if (!fromDate || !toDate) {
-      toast.error("Please select a date range");
+      await showAlert("Please select a date range", "warning");
       return;
     }
 
     if (fromDate > toDate) {
-      toast.error("From Date cannot be greater than To Date");
+      await showAlert("From Date cannot be greater than To Date", "warning");
       return;
     }
 
     setHasSearched(true);
     setLoading(true);
+    setLoader(true);
 
     try {
       const formattedFromDate = formatApiDate(fromDate);
@@ -206,19 +212,19 @@ const TaskSearch = () => {
         `/getTaskSearchDtls?employeeId=${employeeId}&fromDate=${formattedFromDate}&toDate=${formattedToDate}`
       );
 
-      if (res?.success) {
+      if (res?.success && res.data.length > 0) {
         setTasks(res.data || []);
-        toast.success(`Found ${res.data?.length || 0} tasks`);
       } else {
         setTasks([]);
-        toast.error(res?.errorMessage || "Failed to fetch tasks");
       }
     } catch (err) {
       console.error("Task Search Error:", err);
       setTasks([]);
-      toast.error("Failed to fetch tasks");
+      await showAlert(err.message || "Failed to fetch tasks", "error");
     } finally {
+      setLoader(false);
       setLoading(false);
+
     }
   };
 
@@ -259,14 +265,14 @@ const TaskSearch = () => {
           >
             {/* Employee Dropdown */}
             <div>
-              <label className="lbl">Employee</label>
+              <label className="lbl">Employee <span style={{ color: "red" }}>*</span></label>
 
               <select
                 className="input"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
               >
-                <option value="">All Employees</option>
+                <option value="">-- Select Employee --</option>
 
                 {employees.map((emp) => (
                   <option key={emp.value} value={emp.value}>
@@ -278,7 +284,7 @@ const TaskSearch = () => {
 
             {/* From Date */}
             <div>
-              <label className="lbl">From Date</label>
+              <label className="lbl">From Date <span style={{ color: "red" }}>*</span></label>
 
               <input
                 type="date"
@@ -291,7 +297,7 @@ const TaskSearch = () => {
 
             {/* To Date */}
             <div>
-              <label className="lbl">To Date</label>
+              <label className="lbl">To Date <span style={{ color: "red" }}>*</span></label>
 
               <input
                 type="date"
