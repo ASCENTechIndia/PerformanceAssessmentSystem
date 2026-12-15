@@ -358,7 +358,7 @@ const TaskSearch = () => {
                     tasks.map((task) => (
                       <tr key={task.TASK_ID}>
                         <td style={{ paddingLeft: "20px" }}>
-                          <span className="idb">{task.TASK_ID}</span>
+                          <span>{task.TASK_ID}</span>
                         </td>
 
                         <td>

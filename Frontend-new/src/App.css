@@ -4669,7 +4669,7 @@ textarea.input {
     align-items: center;
     gap: 6px;
     font-size: 11.5px;
-    font-weight: 700;
+    /* font-weight: 700; */
     padding: 4px 10px;
     border-radius: 20px;
     white-space: nowrap;
