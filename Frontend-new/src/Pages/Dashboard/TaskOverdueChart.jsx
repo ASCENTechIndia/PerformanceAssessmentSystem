@@ -222,29 +222,29 @@ const TaskOverdueChart = ({
   const data =
     total > 0
       ? [
-          {
-            name: "Overdue",
-            value: overdue,
-            fill: "#e91456",
-            dot: "#e91456",
-            pct: Math.round(overduePct),
-          },
-          {
-            name: "On Track",
-            value: onTrack,
-            fill: "#dff4e9",
-            dot: "#16c777",
-            pct: Math.round(100 - overduePct),
-          },
-        ]
+        {
+          name: "Overdue",
+          value: overdue,
+          fill: "#e91456",
+          dot: "#e91456",
+          pct: Math.round(overduePct),
+        },
+        {
+          name: "On Track",
+          value: onTrack,
+          fill: "#dff4e9",
+          dot: "#16c777",
+          pct: Math.round(100 - overduePct),
+        },
+      ]
       : [
-          {
-            name: "No tasks",
-            value: 1,
-            fill: "#dff4e9",
-            empty: true,
-          },
-        ];
+        {
+          name: "No tasks",
+          value: 1,
+          fill: "#dff4e9",
+          empty: true,
+        },
+      ];
 
   return (
     <div className="card dashboard-overdue-card">
@@ -252,14 +252,12 @@ const TaskOverdueChart = ({
       {/* Header */}
 
       <div className="dashboard-chart-header">
-
         <div className="dashboard-card-title">
           <span className="dashboard-title-indicator" />
           <h3>{title}</h3>
         </div>
 
         <div className="dashboard-overdue-legend">
-
           <span>
             <i className="overdue-legend-red" />
             Overdue
@@ -269,9 +267,7 @@ const TaskOverdueChart = ({
             <i className="overdue-legend-green" />
             On Track
           </span>
-
         </div>
-
       </div>
 
       {/* Single Donut */}

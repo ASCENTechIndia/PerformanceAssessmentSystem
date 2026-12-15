@@ -139,7 +139,7 @@
 //               wrapperStyle={{ zIndex: 20, outline: "none" }}
 //             />
 
-            
+
 //             <Bar
 //               dataKey="assigned"
 //               stackId="tasks"
@@ -308,11 +308,16 @@ const MonthlyBarChart = ({
               dataKey="month"
               axisLine={false}
               tickLine={false}
+              interval={0}
+              minTickGap={0}
               tick={{
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: 600,
                 fill: "#11134b",
               }}
+              angle={-25}
+              textAnchor="end"
+              height={55}
               dy={8}
             />
 

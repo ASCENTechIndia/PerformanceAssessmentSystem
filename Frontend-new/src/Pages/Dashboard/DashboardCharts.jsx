@@ -256,6 +256,7 @@ const CompletionCard = ({
   type,
 }) => {
   const isMyTask = type === "my";
+  console.log(stats);
 
   const items = [
     {
@@ -274,9 +275,12 @@ const CompletionCard = ({
       color: "#9160f5",
     },
     {
-      label: isMyTask ? "Pending" : "Not Assigned",
-      value: isMyTask ? stats.pending : stats.notAssigned,
-      color: isMyTask ? "#ff8725" : "#e91456",
+      // label: isMyTask ? "Pending" : "Not Assigned",
+      // value: isMyTask ? stats.pending : stats.notAssigned,
+      // color: isMyTask ? "#ff8725" : "#e91456",
+      label: "Pending",
+      value: stats.pending,
+      color: "#ff8725",
     },
   ];
 

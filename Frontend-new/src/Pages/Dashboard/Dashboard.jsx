@@ -187,7 +187,8 @@
 // export default Dashboard;
 
 
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -200,17 +201,75 @@ import DashboardCharts from "./DashboardCharts";
 import TaskOverdueChart from "./TaskOverdueChart";
 import MonthlyBarChart from "./MonthlyBarChart";
 
-// import "./Dashboard.css";
+// Convert Date to YYYY-MM-DD for input[type="date"]
+const toInputDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-const mapApiRow = (row) => ({
-  id: row.TASK_ID || "",
-  title: row.TASK_TITLE || "",
-  statusName: row.STATUSNAME || "",
-  taskTypeCode: row.TASKTYPE || "",
-  assignTo: row.ASSIGNTO_ENGNAME || "",
-  bgColor: row.BGCOLOR || "",
-  foreColor: row.FORECOLOR || "",
+  return `${year}-${month}-${day}`;
+};
+
+// Convert YYYY-MM-DD to DD-MON-YYYY for API
+const formatApiDate = (date) => {
+  if (!date) return "";
+
+  const [year, month, day] = date.split("-");
+  const months = [
+    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+  ];
+
+  return `${day}-${months[Number(month) - 1]}-${year}`;
+};
+
+const initialStats = {
+  total: 0,
+  completed: 0,
+  inProgress: 0,
+  pending: 0,
+  notAssigned: 0,
+  percentage: 0,
+  overdue: 0,
+  overdueTotal: 0,
+};
+
+const mapCompletionStats = (row = {}) => {
+  const total = Number(row.TOTAL_TASKS || 0);
+  const completed = Number(row.COMPLETE_TASKS || 0);
+
+  return {
+    total,
+    completed,
+    inProgress: Number(row.INPROGRESS_TASKS || 0),
+    pending: Number(row.PENDING_TASKS || 0),
+    percentage: total
+      ? Math.round((completed / total) * 100)
+      : 0,
+  };
+};
+
+const mapOverdueStats = (row = {}) => ({
+  total: Number(row.TOTAL_TASKS || 0),
+  completed: Number(row.COMPLETE_TASKS || 0),
+  overdue: Number(row.OVERDUE_TASKS || 0),
+  overdueTotal: Number(row.TOTAL_OPEN_TASKS || 0),
+  onTrack: Number(row.ONTRACK_TASKS || 0),
+  noDueDate: Number(row.NO_DUEDATE_TASKS || 0),
+  overduePercentage: Number(row.OVERDUE_PERCENTAGE || 0),
+  onTrackPercentage: Number(row.ONTRACK_PERCENTAGE || 0),
 });
+
+const transformMonthlyData = (data = [], taskType) =>
+  data
+    .filter((item) => item.TASKTYPE === taskType)
+    .map((item) => ({
+      month: `${item.MONTH_NAME} ${item.YEAR_NAME}`,
+      total: Number(item.TOTAL_TASKS || 0),
+      completed: Number(item.COMPLETE_TASKS || 0),
+      assigned: Number(item.INPROGRESS_TASKS || 0),
+      pending: Number(item.PENDING_TASKS || 0),
+    }));
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -219,80 +278,150 @@ const Dashboard = () => {
   const { setLoading } = useLoader();
   const navigate = useNavigate();
 
-  const [tasks, setTasks] = useState([]);
+  const today = new Date();
 
-  // Date filters
-  const [fromDate, setFromDate] = useState("2026-11-01");
-  const [toDate, setToDate] = useState("2026-11-30");
+  // Default date filter: 01-12-2026 to current date
+  const [fromDate, setFromDate] = useState(
+    toInputDate(new Date(today.getFullYear(), 11, 1))
+  );
 
-  // Dummy data for My Task
-  const myTaskStats = {
-    total: 16,
-    completed: 10,
-    inProgress: 4,
-    pending: 2,
-    percentage: 64,
-    overdue: 7,
-    overdueTotal: 42,
-  };
+  const [toDate, setToDate] = useState(toInputDate(today));
 
-  // Dummy data for Assigned By Me
-  const assignedTaskStats = {
-    total: 12,
-    completed: 8,
-    inProgress: 3,
-    notAssigned: 1,
-    percentage: 67,
-    overdue: 12,
-    overdueTotal: 65,
-  };
+  const [myTaskStats, setMyTaskStats] = useState(initialStats);
+  const [assignedTaskStats, setAssignedTaskStats] = useState(initialStats);
 
-  // Dummy monthly data for My Task
-  const myTaskMonthlyData = [
-    { month: "Jun", total: 63, completed: 27, assigned: 12 },
-    { month: "Jul", total: 70, completed: 30, assigned: 15 },
-    { month: "Aug", total: 73, completed: 32, assigned: 15 },
-    { month: "Sep", total: 56, completed: 18, assigned: 14 },
-    { month: "Oct", total: 87, completed: 32, assigned: 18 },
-    { month: "Nov", total: 90, completed: 33, assigned: 21 },
-    { month: "Dec", total: 70, completed: 22, assigned: 20 },
-  ];
+  const [myTaskOverdueStats, setMyTaskOverdueStats] =
+    useState(initialStats);
 
-  // Dummy monthly data for Assigned By Me
-  const assignedMonthlyData = [
-    { month: "Jun", total: 63, completed: 27, assigned: 12 },
-    { month: "Jul", total: 70, completed: 30, assigned: 15 },
-    { month: "Aug", total: 73, completed: 32, assigned: 15 },
-    { month: "Sep", total: 56, completed: 18, assigned: 14 },
-    { month: "Oct", total: 87, completed: 32, assigned: 18 },
-    { month: "Nov", total: 90, completed: 33, assigned: 21 },
-    { month: "Dec", total: 70, completed: 22, assigned: 20 },
-  ];
+  const [assignedOverdueStats, setAssignedOverdueStats] =
+    useState(initialStats);
 
-  // Fetch existing task list API
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      if (!userId) return;
+  const [myTaskMonthlyData, setMyTaskMonthlyData] = useState([]);
+  const [assignedMonthlyData, setAssignedMonthlyData] = useState([]);
 
-      setLoading(true);
+  // Fetch dashboard data
+  const fetchDashboardData = useCallback(async () => {
+    if (!userId || !fromDate || !toDate) return;
 
-      try {
-        const res = await apiClient.get(
-          `/getTaskList?userId=${userId}`
-        );
-
-        if (res?.success && Array.isArray(res.data)) {
-          setTasks(res.data.map(mapApiRow));
-        }
-      } catch (err) {
-        toast.error("Failed to load dashboard data");
-      } finally {
-        setLoading(false);
-      }
+    const selectedDateParams = {
+      fromDate: formatApiDate(fromDate),
+      toDate: formatApiDate(toDate),
+      empId: userId,
     };
 
+    // Monthly chart always starts from January 1 of current year
+    const currentYear = today.getFullYear();
+
+    const monthlyDateParams = {
+      fromDate: `01-JAN-${currentYear}`,
+      toDate: formatApiDate(toInputDate(today)),
+      empId: userId,
+    };
+
+    setLoading(true);
+
+    try {
+      const [
+        taskStatsRes,
+        overdueRes,
+        monthlyRes,
+      ] = await Promise.all([
+        apiClient.get("/getTaskStats", {
+          params: selectedDateParams,
+        }),
+
+        apiClient.get("/getTaskOverdueStats", {
+          params: selectedDateParams,
+        }),
+
+        apiClient.get("/getMonthlyTaskStats", {
+          params: monthlyDateParams,
+        }),
+      ]);
+
+      console.log("Task Stats: ",taskStatsRes.data);
+
+      // =========================================
+      // 1. TASK COMPLETION STATISTICS
+      // =========================================
+
+      if (taskStatsRes?.success && Array.isArray(taskStatsRes.data)) {
+        const assignedRow = taskStatsRes.data.find(
+          (row) => row.TASKTYPE === "A"
+        );
+
+        const myTaskRow = taskStatsRes.data.find(
+          (row) => row.TASKTYPE === "C"
+        );
+
+        setAssignedTaskStats(
+          assignedRow ? mapCompletionStats(assignedRow) : initialStats
+        );
+
+        setMyTaskStats(
+          myTaskRow ? mapCompletionStats(myTaskRow) : initialStats
+        );
+      } else {
+        setAssignedTaskStats(initialStats);
+        setMyTaskStats(initialStats);
+      }
+
+      // =========================================
+      // 2. OVERDUE STATISTICS
+      // =========================================
+
+      console.log("Overdue Stats: ",overdueRes.data)
+
+      if (overdueRes?.success && Array.isArray(overdueRes.data)) {
+        const assignedRow = overdueRes.data.find(
+          (row) => row.TASKTYPE === "A"
+        );
+
+        const myTaskRow = overdueRes.data.find(
+          (row) => row.TASKTYPE === "C"
+        );
+
+        setAssignedOverdueStats(
+          assignedRow ? mapOverdueStats(assignedRow) : initialStats
+        );
+
+        setMyTaskOverdueStats(
+          myTaskRow ? mapOverdueStats(myTaskRow) : initialStats
+        );
+      } else {
+        setAssignedOverdueStats(initialStats);
+        setMyTaskOverdueStats(initialStats);
+      }
+
+      // =========================================
+      // 3. MONTHLY STATISTICS
+      // =========================================
+
+      console.log("Monthly Res: ", monthlyRes.data);
+
+      if (monthlyRes?.success && Array.isArray(monthlyRes.data)) {
+        setAssignedMonthlyData(
+          transformMonthlyData(monthlyRes.data, "A")
+        );
+
+        setMyTaskMonthlyData(
+          transformMonthlyData(monthlyRes.data, "C")
+        );
+      } else {
+        setAssignedMonthlyData([]);
+        setMyTaskMonthlyData([]);
+      }
+    } catch (error) {
+      console.error("Dashboard API error:", error);
+      toast.error("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
+  }, [userId, fromDate, toDate, setLoading]);
+
+  useEffect(() => {
     fetchDashboardData();
-  }, [userId, setLoading]);
+  }, [fetchDashboardData]);
 
   return (
     <Layout
@@ -305,12 +434,10 @@ const Dashboard = () => {
     >
       <div className="performance-dashboard">
 
-        {/* ================= HEADER ================= */}
+        {/* HEADER */}
 
         <section className="dashboard-hero">
-
           <div className="dashboard-hero-left">
-
             <div className="dashboard-home-icon">
               <svg
                 viewBox="0 0 24 24"
@@ -327,7 +454,6 @@ const Dashboard = () => {
             </div>
 
             <div className="dashboard-heading">
-
               <div className="dashboard-welcome">
                 Welcome back, {user?.username || "User"}!
               </div>
@@ -337,9 +463,7 @@ const Dashboard = () => {
               <p>
                 Here is an overview of your tasks and team performance.
               </p>
-
             </div>
-
           </div>
 
           <div className="dashboard-hero-right">
@@ -347,9 +471,7 @@ const Dashboard = () => {
             {/* DATE FILTER */}
 
             <div className="dashboard-date-filter">
-
               <div className="date-field">
-
                 <span className="date-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -364,7 +486,6 @@ const Dashboard = () => {
 
                 <div>
                   <label>From Date</label>
-
                   <input
                     type="date"
                     value={fromDate}
@@ -372,16 +493,13 @@ const Dashboard = () => {
                     onChange={(e) => setFromDate(e.target.value)}
                   />
                 </div>
-
               </div>
 
               <div className="date-divider" />
 
               <div className="date-field">
-
                 <div>
                   <label>To Date</label>
-
                   <input
                     type="date"
                     value={toDate}
@@ -389,64 +507,47 @@ const Dashboard = () => {
                     onChange={(e) => setToDate(e.target.value)}
                   />
                 </div>
-
               </div>
-
             </div>
-
-            {/* TASK LIST BUTTON */}
 
             <button
               className="dashboard-task-button"
-              onClick={() =>
-                navigate("/task-management/tasks")
-              }
+              onClick={() => navigate("/task-management/tasks")}
             >
               Go to Task List
               <span>→</span>
             </button>
-
           </div>
-
         </section>
 
-
-        {/* ================= COMPLETION DONUT CARDS ================= */}
+        {/* COMPLETION DONUT CARDS */}
 
         <DashboardCharts
           myTaskStats={myTaskStats}
           assignedTaskStats={assignedTaskStats}
         />
 
-
-        {/* ================= FIRST ROW ================= */}
+        {/* MY TASK ROW */}
 
         <div className="dashboard-content-grid">
-
+          
           <MonthlyBarChart
             title="My Task Overview"
             monthlyData={myTaskMonthlyData}
           />
 
-
           <div className="dashboard-overdue-grid">
-
             <TaskOverdueChart
               title="My Task Overdue Analysis"
               label="My Task"
-              stats={myTaskStats}
+              stats={myTaskOverdueStats}
             />
-
           </div>
-
-
         </div>
 
-
-        {/* ================= SECOND ROW ================= */}
+        {/* ASSIGNED BY ME ROW */}
 
         <div className="dashboard-content-grid">
-
           <MonthlyBarChart
             title="Assigned By Me"
             monthlyData={assignedMonthlyData}
@@ -454,14 +555,11 @@ const Dashboard = () => {
 
           <div className="dashboard-overdue-grid">
             <TaskOverdueChart
-              title="Assigned Task Overdue Analysis"
+              title="Assigned Overdue Analysis"
               label="Assigned/Created By Me"
-              stats={assignedTaskStats}
+              stats={assignedOverdueStats}
             />
           </div>
-
-
-
         </div>
 
       </div>
