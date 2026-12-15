@@ -8,7 +8,7 @@ import { useLoader } from "../../Context/LoaderContext";
 import DashboardCharts from "./DashboardCharts";
 import TaskOverdueChart from "./TaskOverdueChart";
 import MonthlyBarChart from "./MonthlyBarChart";
-import { useAlert } from "../../../Context/AlertContext";
+import { useAlert } from "../../Context/AlertContext";
 
 // Convert Date to YYYY-MM-DD for input[type="date"]
 const toInputDate = (date) => {
