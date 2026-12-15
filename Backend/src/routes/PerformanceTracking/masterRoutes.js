@@ -6,6 +6,8 @@ const {
   getDepartmentDropdown,
   getEmployeeDropdown,
   AOPT_EMPLOYEE_MAPPING_INSUPD,
+  getEmployeeHierarchyDropdown,
+  getTaskSearch,
 } = require("../../controllers/PerformanceTracking/masterController");
 const {
   aoptTaskTypeInsUpdSchema,
@@ -25,5 +27,13 @@ router.get("/getTaskTypeList", getTaskTypeList);
 router.get("/getDepartmentDropdown", getDepartmentDropdown);
 router.get("/getEmployeeDropdown", getEmployeeDropdown);
 router.post("/aopt_employee_mapping_insupd", AOPT_EMPLOYEE_MAPPING_INSUPD);
+router.get(
+  "/getEmployeeHierarchyDropdown",
+  getEmployeeHierarchyDropdown
+);
+router.get(
+  "/getTaskSearchDtls",
+  getTaskSearch
+);
 
 module.exports = router;
