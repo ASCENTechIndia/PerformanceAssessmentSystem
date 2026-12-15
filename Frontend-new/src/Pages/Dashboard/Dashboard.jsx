@@ -339,8 +339,6 @@ const Dashboard = () => {
         }),
       ]);
 
-      console.log("Task Stats: ",taskStatsRes.data);
-
       // =========================================
       // 1. TASK COMPLETION STATISTICS
       // =========================================
@@ -370,8 +368,6 @@ const Dashboard = () => {
       // 2. OVERDUE STATISTICS
       // =========================================
 
-      console.log("Overdue Stats: ",overdueRes.data)
-
       if (overdueRes?.success && Array.isArray(overdueRes.data)) {
         const assignedRow = overdueRes.data.find(
           (row) => row.TASKTYPE === "A"
@@ -396,8 +392,6 @@ const Dashboard = () => {
       // =========================================
       // 3. MONTHLY STATISTICS
       // =========================================
-
-      console.log("Monthly Res: ", monthlyRes.data);
 
       if (monthlyRes?.success && Array.isArray(monthlyRes.data)) {
         setAssignedMonthlyData(
