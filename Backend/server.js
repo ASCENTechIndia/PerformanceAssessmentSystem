@@ -28,7 +28,7 @@ app.use(
   cors({
     origin: [
       /\.nagarkaryavalinewuat\.com$/,
-      "http://taskmanagement.nagarkaryavalinewuat.com",
+      "https://taskmanagement.nagarkaryavalinewuat.com",
       "http://localhost:5173",
       "http://localhost:5174",
     ],
