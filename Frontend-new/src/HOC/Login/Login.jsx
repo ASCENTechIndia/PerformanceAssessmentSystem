@@ -231,13 +231,6 @@ const Login = () => {
   // };
 
   // useEffect(() => {
-  //   const token = localStorage.getItem("token");
-  //   if (token) {
-  //     validateTokenAndLogin();
-  //   }
-  // }, []);
-
-  // useEffect(() => {
   //   const checkSession = async () => {
   //     const ok = await validateTokenAndLogin();
   //     if (!ok) {

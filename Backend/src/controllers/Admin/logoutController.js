@@ -16,7 +16,7 @@ const logoutUser = async (req, res) => {
       {
         in_UserId: in_UserId,
         in_ipaddr: in_ipaddr,
-        in_source: "WEB",
+        in_source: "RW",
         out_ErrorCode: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
         Out_ErrorMsg: {
           dir: oracledb.BIND_OUT,
