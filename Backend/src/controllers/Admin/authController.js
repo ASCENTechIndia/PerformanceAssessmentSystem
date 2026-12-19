@@ -75,7 +75,7 @@ const login = async (req, res) => {
       IN_MACADDR: "00-14-22-01-23-45",
       IN_IPADDR: "192.168.1.100",
       IN_HOSTNAME: "localhost",
-      IN_SOURCE: "WEB",
+      IN_SOURCE: "RW",
       IN_DEPTID: "38",
 
       OUT_USERNAME: {
@@ -245,7 +245,7 @@ const login = async (req, res) => {
     };
 
     res.cookie("performance_token", token, cookieOptions);
-    res.cookie("access_token", token, cookieOptions);
+    // res.cookie("access_token", token, cookieOptions);
     return res.status(200).json({
       token,
       user: userData,
@@ -287,7 +287,7 @@ const authLogin = async (req, res) => {
       IN_MACADDR: "00-14-22-01-23-45",
       IN_IPADDR: "192.168.1.100",
       IN_HOSTNAME: "localhost",
-      IN_SOURCE: "WEB",
+      IN_SOURCE: "RW",
       IN_DEPTID: "38",
 
       OUT_USERNAME: {

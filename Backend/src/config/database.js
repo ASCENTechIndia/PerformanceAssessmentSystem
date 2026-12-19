@@ -1,14 +1,6 @@
 require("dotenv").config();
 const oracledb = require("oracledb");
 
-// DB1_NAME=ancldb
-// DB1_USER=inward
-// DB1_PASSWORD=inward
-// DB1_HOST=203.193.184.82
-// DB1_PORT=1523
-// DB1_SERVICE_NAME=ancldb
-// DB1_CONNECT_STRING=203.193.184.82:1523/ancldb
-// JWT_SECRET=your-secret-key
 const dbConfig = {
   user: process.env.DB1_USER,
   password: process.env.DB1_PASSWORD,

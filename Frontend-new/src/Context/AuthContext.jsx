@@ -96,8 +96,6 @@ export const AuthProvider = ({ children }) => {
         prabhagName: userData.prabhagName,
         prabhagID: userData.prabhagID,
         corporation: userData.corporation || "",
-        opdid,
-        opdname,
         token,
       });
     } catch (error) {
@@ -110,66 +108,67 @@ export const AuthProvider = ({ children }) => {
 
   const isSSO =
     new URLSearchParams(window.location.search).get("sso") === "true";
-  useEffect(() => {
-    const init = async () => {
-      if (isSSO) {
-        setLoading(false);
-        return;
-      }
 
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const decoded = jwtDecode(token);
-          if (decoded.exp * 1000 < Date.now()) {
-            localStorage.clear();
-          } else {
-            const userData = {
-              userId: decoded.userId,
-              username: localStorage.getItem("username"),
-              deptId: localStorage.getItem("deptid"),
-              ulbId: localStorage.getItem("ulbId"),
-              collcenterid: localStorage.getItem("collcenterid"),
-              lastLogin: localStorage.getItem("lastlogin"),
-              lastLogout: localStorage.getItem("lastlogout"),
-              prabhagName: localStorage.getItem("prabhagName"),
-              prabhagID: localStorage.getItem("prabhagID"),
-              corporation: localStorage.getItem("corporation"),
-              token,
-            };
-            setUser(userData);
-            sessionStorage.setItem("performaceAssessSystemSession", "true");
-            localStorage.setItem("performaceAssessSystemSession", "true");
-            setLoading(false);
-            return;
-          }
-        } catch (error) {
-          console.error("Error decoding token:", error);
-          localStorage.clear();
-        }
-      }
+  // useEffect(() => {
+  //   const init = async () => {
+  //     if (isSSO) {
+  //       setLoading(false);
+  //       return;
+  //     }
 
-      try {
-        const res = await axios.post(`${API_BASE_URL}/me`, {
-          withCredentials: true,
-        });
-        if (res.data?.user) {
-          setUser(res.data.user);
-          sessionStorage.setItem("performaceAssessSystemSession", "true");
-          localStorage.setItem("performaceAssessSystemSession", "true");
-        } else {
-          setUser(null);
-        }
-      } catch (error) {
-        console.log("ME API ERROR:", error);
-        setUser(null);
-      }
+  //     const token = localStorage.getItem("token");
+  //     if (token) {
+  //       try {
+  //         const decoded = jwtDecode(token);
+  //         if (decoded.exp * 1000 < Date.now()) {
+  //           localStorage.clear();
+  //         } else {
+  //           const userData = {
+  //             userId: decoded.userId,
+  //             username: localStorage.getItem("username"),
+  //             deptId: localStorage.getItem("deptid"),
+  //             ulbId: localStorage.getItem("ulbId"),
+  //             collcenterid: localStorage.getItem("collcenterid"),
+  //             lastLogin: localStorage.getItem("lastlogin"),
+  //             lastLogout: localStorage.getItem("lastlogout"),
+  //             prabhagName: localStorage.getItem("prabhagName"),
+  //             prabhagID: localStorage.getItem("prabhagID"),
+  //             corporation: localStorage.getItem("corporation"),
+  //             token,
+  //           };
+  //           setUser(userData);
+  //           sessionStorage.setItem("performaceAssessSystemSession", "true");
+  //           localStorage.setItem("performaceAssessSystemSession", "true");
+  //           setLoading(false);
+  //           return;
+  //         }
+  //       } catch (error) {
+  //         console.error("Error decoding token:", error);
+  //         localStorage.clear();
+  //       }
+  //     }
 
-      setLoading(false);
-    };
+  //     try {
+  //       const res = await axios.post(`${API_BASE_URL}/me`, {
+  //         withCredentials: true,
+  //       });
+  //       if (res.data?.user) {
+  //         setUser(res.data.user);
+  //         sessionStorage.setItem("performaceAssessSystemSession", "true");
+  //         localStorage.setItem("performaceAssessSystemSession", "true");
+  //       } else {
+  //         setUser(null);
+  //       }
+  //     } catch (error) {
+  //       console.log("ME API ERROR:", error);
+  //       setUser(null);
+  //     }
 
-    init();
-  }, [API_BASE_URL]);
+  //     setLoading(false);
+  //   };
+
+  //   init();
+  // }, [API_BASE_URL]);
 
   const login = (userData, token, userConfig) => {
     try {
