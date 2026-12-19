@@ -135,17 +135,17 @@ const TaskAssignmentRegister = () => {
     e.preventDefault();
 
     if (!filters.fromDate || !filters.toDate) {
-      showAlert("Please select both From and To dates", "warning");
+      await showAlert("Please select both From and To dates", "warning");
       return;
     }
 
     if (filters.fromDate > filters.toDate) {
-      showAlert("From Date cannot be greater than To Date", "warning");
+      await showAlert("From Date cannot be greater than To Date", "warning");
       return;
     }
 
     if (!ulbId) {
-      showAlert("ULB ID is missing, please login again", "warning");
+      await showAlert("ULB ID is missing, please login again", "warning");
       return;
     }
 
@@ -170,14 +170,14 @@ const TaskAssignmentRegister = () => {
       if (response.success && Array.isArray(response.data)) {
         setRecords(response.data);
         if (response.data.length === 0) {
-          showAlert("No records found for the selected filters", "warning");
+          await showAlert("No records found for the selected filters", "warning");
         }
       } else {
-        showAlert(response.message || "Failed to fetch records", "warning");
+        await showAlert(response.message || "Failed to fetch records", "warning");
       }
     } catch (error) {
       console.error("Report fetch error:", error);
-      showAlert(
+      await showAlert(
         error.message || "Something went wrong while fetching records",
         "warning",
       );

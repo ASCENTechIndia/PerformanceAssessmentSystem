@@ -78,7 +78,7 @@ const PendingOverdueTaskReport = () => {
   // Fetch both dropdowns in parallel
   const fetchDropdowns = async () => {
     if (!ulbId) {
-      showAlert("ULB ID is missing, please login again", "error");
+      await showAlert("ULB ID is missing, please login again", "error");
       return;
     }
 
@@ -101,7 +101,7 @@ const PendingOverdueTaskReport = () => {
         );
       } else {
         console.error("Status fetch failed:", statusRes.reason);
-        showAlert("Failed to load statuses", "error");
+        await showAlert("Failed to load statuses", "error");
       }
 
       // ✅ Employees
@@ -115,11 +115,11 @@ const PendingOverdueTaskReport = () => {
         );
       } else {
         console.error("Employee fetch failed:", empRes.reason);
-        showAlert("Failed to load employees", "error");
+        await showAlert("Failed to load employees", "error");
       }
     } catch (error) {
       console.error(error);
-      showAlert("Failed to load dropdowns", "error");
+      await showAlert("Failed to load dropdowns", "error");
     } finally {
       setLoading(false);
     }
@@ -138,17 +138,17 @@ const PendingOverdueTaskReport = () => {
     e.preventDefault();
 
     if (!filters.fromDate || !filters.toDate) {
-      showAlert("Please select both From and To dates", "warning");
+      await showAlert("Please select both From and To dates", "warning");
       return;
     }
 
     if (filters.fromDate > filters.toDate) {
-      showAlert("From Date cannot be greater than To Date", "warning");
+      await showAlert("From Date cannot be greater than To Date", "warning");
       return;
     }
 
     if (!ulbId) {
-      showAlert("ULB ID is missing, please login again", "error");
+      await showAlert("ULB ID is missing, please login again", "error");
       return;
     }
 
@@ -174,14 +174,14 @@ const PendingOverdueTaskReport = () => {
       if (response.success && Array.isArray(response.data)) {
         setRecords(response.data);
         if (response.data.length === 0) {
-          showAlert("No records found for the selected filters", "info");
+          await showAlert("No records found for the selected filters", "info");
         }
       } else {
-        showAlert(response.message || "Failed to fetch records", "error");
+        await showAlert(response.message || "Failed to fetch records", "error");
       }
     } catch (error) {
       console.error("Report fetch error:", error);
-      showAlert(
+      await showAlert(
         error.message || "Something went wrong while fetching records",
         "error",
       );

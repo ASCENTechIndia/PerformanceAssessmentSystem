@@ -241,7 +241,7 @@ const DonutChart = ({
 
       <div className="dashboard-donut-center">
         <strong>{percentage}%</strong>
-        <span>On Track</span>
+        <span>Total: {total}</span>
       </div>
 
     </div>
@@ -256,7 +256,7 @@ const CompletionCard = ({
   type,
 }) => {
   const isMyTask = type === "my";
-  console.log(stats);
+  // console.log(stats);
 
   const items = [
     {

@@ -210,7 +210,7 @@ const Dashboard = () => {
       }
     } catch (error) {
       console.error("Dashboard API error:", error);
-      showAlert(error.message || "Failed to load dashboard Data", "error");
+      await showAlert(error.message || "Failed to load dashboard Data", "error");
     } finally {
       setLoading(false);
     }
